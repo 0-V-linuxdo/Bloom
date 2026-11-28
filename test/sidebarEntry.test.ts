@@ -128,6 +128,24 @@ describe("sidebar settings entry", () => {
         expect(document.querySelector('[data-bloom="menu-entry"]')).toBeNull();
     });
 
+    test("the icon-only rail profile button gets a Settings tip", () => {
+        Object.assign(globalThis, { BLOOM_APP: true });
+        mount(LIVE_SHELL);
+        const rail = document.querySelector("[data-app-navigation-rail]");
+        const gear = document.createElement("button");
+        gear.setAttribute("type", "button");
+        gear.setAttribute("aria-label", "Open profile menu");
+        gear.setAttribute("aria-haspopup", "menu");
+        rail?.append(gear);
+        Settings.start?.();
+        expect(gear.getAttribute("data-bloom-tip")).toBe("Settings");
+        expect(gear.getAttribute("data-bloom-tip-side")).toBe("right");
+        expect(gear.getAttribute("title")).toBeNull();
+        Settings.stop?.();
+        expect(gear.getAttribute("data-bloom-tip")).toBeNull();
+        expect(gear.getAttribute("data-bloom-tip-side")).toBeNull();
+    });
+
     test("rail icon entries use a Bloom tip to the right instead of a title attribute", () => {
         Object.assign(globalThis, { BLOOM_APP: true });
         mount(LIVE_SHELL);

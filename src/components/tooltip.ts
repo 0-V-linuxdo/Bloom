@@ -21,6 +21,11 @@ let current: Element | null = null;
 let pending: Element | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
+function usedZoom(el: Element) {
+    const value = Number(getComputedStyle(el).zoom);
+    return Number.isFinite(value) && value > 0 ? value : 1;
+}
+
 function place(target: Element, side: string | null) {
     if (!bubble) return;
     const anchor = target.getBoundingClientRect();
@@ -56,8 +61,9 @@ function place(target: Element, side: string | null) {
         top = below + height <= innerHeight - EDGE_PX ? below : above;
         left = clampX(midX - width / 2);
     }
-    bubble.style.left = `${left}px`;
-    bubble.style.top = `${top}px`;
+    const zoom = usedZoom(bubble);
+    bubble.style.left = `${left / zoom}px`;
+    bubble.style.top = `${top / zoom}px`;
 }
 
 function render(target: Element) {

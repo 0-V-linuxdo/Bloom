@@ -11,6 +11,7 @@ import { icon, type IconName } from "@components/icons";
 import { TIP, TIP_SIDE, useTooltips } from "@components/tooltip";
 import { useIdentityMarks } from "@host/identity";
 import { isHydrated } from "@host/ready";
+import { Sel } from "@host/selectors";
 import { accountMenu, type MountKind, sidebarMounts } from "@host/sidebar";
 import { classNameFactory } from "@utils/css";
 import { h, watchBody } from "@utils/dom";
@@ -23,6 +24,7 @@ import { closePanel, hasVisibleSettings, openPanel, togglePanel } from "./panel"
 import styles from "./styles.css";
 
 const cl = classNameFactory("bloom-entry-");
+const HOST_TIP = "data-bloom-host-tip";
 const DRAG_PX = 4;
 const POSITION_VAR = "--bloom-entry-x";
 const RIGHT = 1;
@@ -208,10 +210,44 @@ function menuEntry(menu: HTMLElement) {
     else menu.prepend(item);
 }
 
+function railProfileTip(button: HTMLElement) {
+    const label = button.getAttribute("aria-label") ?? "";
+    if (/设置/.test(label)) return "设置";
+    return "Settings";
+}
+
+function decorateRailProfileTip() {
+    const keep = new Set<HTMLElement>();
+    for (const button of document.querySelectorAll<HTMLElement>(`${Sel.rail} ${Sel.menuButton}, ${Sel.oldRail} ${Sel.menuButton}`)) {
+        const label = button.getAttribute("aria-label") ?? "";
+        const profile = button.hasAttribute("data-bloom-profile") || /open profile menu/i.test(label) || /设置/.test(label);
+        if (!profile || (button.innerText ?? "").trim()) continue;
+        button.setAttribute(TIP, railProfileTip(button));
+        button.setAttribute(TIP_SIDE, "right");
+        button.setAttribute(HOST_TIP, "profile");
+        keep.add(button);
+    }
+    for (const stale of document.querySelectorAll<HTMLElement>(`[${HOST_TIP}="profile"]`)) {
+        if (keep.has(stale)) continue;
+        stale.removeAttribute(TIP);
+        stale.removeAttribute(TIP_SIDE);
+        stale.removeAttribute(HOST_TIP);
+    }
+}
+
+function clearHostTips() {
+    for (const button of document.querySelectorAll<HTMLElement>(`[${HOST_TIP}]`)) {
+        button.removeAttribute(TIP);
+        button.removeAttribute(TIP_SIDE);
+        button.removeAttribute(HOST_TIP);
+    }
+}
+
 function dropChrome() {
     closeFlyout();
     for (const node of document.querySelectorAll('[data-bloom="entry"], [data-bloom="menu-entry"]')) node.remove();
     entries.clear();
+    clearHostTips();
 }
 
 function dropMenuEntries() {
@@ -219,6 +255,7 @@ function dropMenuEntries() {
 }
 
 function sync() {
+    decorateRailProfileTip();
     const { showSidebarEntry, showSidebarEntryOnHover, showAccountMenuEntry } = settings.store;
     const mounts = showSidebarEntry || showSidebarEntryOnHover ? sidebarMounts() : [];
     const keep = new Set(mounts.map(mount => mount.anchor));

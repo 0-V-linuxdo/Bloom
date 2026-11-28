@@ -259,9 +259,12 @@ button.bloom-switch[aria-checked="true"]::after {
     font-weight: var(--tooltip-font-weight, 430);
     letter-spacing: var(--tooltip-letter-spacing, -0.15px);
     line-height: var(--tooltip-line-height, 18px);
+    font-family: var(--font-sans, -apple-system, "system-ui", "Segoe UI", sans-serif);
     overflow: clip;
+    overflow-wrap: break-word;
     text-align: center;
-    white-space: nowrap;
+    white-space: normal;
+    zoom: var(--codex-window-zoom, 1);
     animation-name: bloom-tip-in;
 }
 
