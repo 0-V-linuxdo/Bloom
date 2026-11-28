@@ -6,7 +6,8 @@
 
 import * as esbuild from "esbuild";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -217,4 +218,16 @@ if (isWatch) {
     const appBuilt = readFileSync(appOut, "utf8");
     console.log(`[Bloom++] wrote ${outfile}, ${latestOut}, ${updateOut}, ${update2Out}, ${update3Out}, ${update4Out}, and ${update5Out} (${built.length} bytes)`);
     console.log(`[Bloom++] wrote ${appOut} (${appBuilt.length} bytes)`);
+    if (process.platform === "darwin") {
+        const support = resolve(homedir(), "Library/Application Support/Bloom++");
+        const stagedWatch = resolve(support, "scripts/app-inject/watch-dock.mjs");
+        if (existsSync(stagedWatch)) {
+            mkdirSync(resolve(support, "userscript"), { recursive: true });
+            mkdirSync(resolve(support, "scripts/app-inject"), { recursive: true });
+            copyFileSync(appOut, resolve(support, "userscript/Bloom.app.user.js"));
+            copyFileSync(resolve(here, "scripts/app-inject/inject.mjs"), resolve(support, "scripts/app-inject/inject.mjs"));
+            copyFileSync(resolve(here, "scripts/app-inject/watch-dock.mjs"), stagedWatch);
+            console.log(`[Bloom++] synced Dock hook files to ${support}`);
+        }
+    }
 }

@@ -78,6 +78,11 @@ for _ in $(/usr/bin/seq 1 30); do
 done
 [ -n "$PORT" ] || fail "Could not find a free loopback port."
 
+INSTALL="$ROOT/scripts/app-inject/install-dock-hook.command"
+if [ -x "$INSTALL" ] && ! /bin/launchctl print "gui/$(/usr/bin/id -u)/com.bloom.chatgpt-inject" >/dev/null 2>&1; then
+    "$INSTALL" || printf 'Bloom++: Dock hook install failed; continuing with this launch.\n' >&2
+fi
+
 printf 'Bloom++: launching ChatGPT with 127.0.0.1:%s\n' "$PORT"
 /usr/bin/open -na "$APP" --args --remote-debugging-address=127.0.0.1 --remote-debugging-port="$PORT"
 
