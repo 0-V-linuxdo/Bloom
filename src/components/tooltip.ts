@@ -9,28 +9,85 @@ import { clamp } from "@utils/misc";
 import { mountOverlay } from "@utils/overlay";
 
 export const TIP = "data-bloom-tip";
+export const TIP_SIDE = "data-bloom-tip-side";
 
 const GAP_PX = 6;
+const CHROME_GAP_PX = 4;
 const EDGE_PX = 8;
+const CHROME_DELAY_MS = 200;
 
 let bubble: HTMLElement | undefined;
 let current: Element | null = null;
+let pending: Element | null = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
 
-function show(target: Element | null) {
-    if (target === current) return;
-    current = target;
-    if (!target) {
-        bubble?.remove();
-        return;
-    }
-    bubble ??= h("div", { class: "bloom-root bloom-tooltip", attrs: { "role": "tooltip", "data-bloom": "tooltip" } });
-    bubble.textContent = target.getAttribute(TIP);
-    mountOverlay(bubble);
+function place(target: Element, side: string | null) {
+    if (!bubble) return;
     const anchor = target.getBoundingClientRect();
     const { width, height } = bubble.getBoundingClientRect();
-    const below = anchor.bottom + GAP_PX + height <= innerHeight - EDGE_PX;
-    bubble.style.left = `${clamp(anchor.left + anchor.width / 2 - width / 2, EDGE_PX, innerWidth - width - EDGE_PX)}px`;
-    bubble.style.top = `${below ? anchor.bottom + GAP_PX : anchor.top - GAP_PX - height}px`;
+    const gap = side ? CHROME_GAP_PX : GAP_PX;
+    const midX = anchor.left + anchor.width / 2;
+    const midY = anchor.top + anchor.height / 2;
+    const leftOf = anchor.left - gap - width;
+    const rightOf = anchor.right + gap;
+    const above = anchor.top - gap - height;
+    const below = anchor.bottom + gap;
+    const clampX = (x: number) => clamp(x, EDGE_PX, innerWidth - width - EDGE_PX);
+    const clampY = (y: number) => clamp(y, EDGE_PX, innerHeight - height - EDGE_PX);
+    let left: number;
+    let top: number;
+    if (side === "right" || side === "left") {
+        const preferRight = side === "right";
+        const fitsRight = rightOf + width <= innerWidth - EDGE_PX;
+        const fitsLeft = leftOf >= EDGE_PX;
+        if (preferRight && fitsRight || !preferRight && !fitsLeft && fitsRight) left = rightOf;
+        else if (fitsLeft) left = leftOf;
+        else left = clampX(preferRight ? rightOf : leftOf);
+        top = clampY(midY - height / 2);
+    } else if (side === "bottom" || side === "top") {
+        const preferBelow = side === "bottom";
+        const fitsBelow = below + height <= innerHeight - EDGE_PX;
+        const fitsAbove = above >= EDGE_PX;
+        if (preferBelow && fitsBelow || !preferBelow && !fitsAbove && fitsBelow) top = below;
+        else if (fitsAbove) top = above;
+        else top = clampY(preferBelow ? below : above);
+        left = clampX(midX - width / 2);
+    } else {
+        top = below + height <= innerHeight - EDGE_PX ? below : above;
+        left = clampX(midX - width / 2);
+    }
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${top}px`;
+}
+
+function render(target: Element) {
+    current = target;
+    bubble ??= h("div", { class: "bloom-root bloom-tooltip", attrs: { "role": "tooltip", "data-bloom": "tooltip" } });
+    bubble.textContent = target.getAttribute(TIP);
+    const side = target.getAttribute(TIP_SIDE);
+    if (side) bubble.setAttribute("data-side", side);
+    else bubble.removeAttribute("data-side");
+    mountOverlay(bubble);
+    place(target, side);
+}
+
+function show(target: Element | null) {
+    if (target === current && bubble?.isConnected) return;
+    if (target === pending) return;
+    pending = target;
+    clearTimeout(timer);
+    timer = undefined;
+    current = null;
+    bubble?.remove();
+    if (!target) return;
+    const delay = target.hasAttribute(TIP_SIDE) ? CHROME_DELAY_MS : 0;
+    const run = () => {
+        timer = undefined;
+        if (pending !== target) return;
+        render(target);
+    };
+    if (delay) timer = setTimeout(run, delay);
+    else run();
 }
 
 const tipTarget = (node: EventTarget | null) => node instanceof Element ? node.closest(`[${TIP}]`) : null;

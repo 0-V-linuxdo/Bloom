@@ -248,6 +248,29 @@ button.bloom-switch[aria-checked="true"]::after {
     animation: bloom-fade-in 0.1s ease-out;
 }
 
+.bloom-tooltip[data-side] {
+    padding: var(--tooltip-padding-block, 5px) var(--tooltip-padding-inline, 12px);
+    border: 1px solid var(--tooltip-border-color, rgb(255 255 255 / 5%));
+    border-radius: var(--tooltip-border-radius, 16px);
+    background: var(--tooltip-background-color, #3c3c3c);
+    box-shadow: var(--tooltip-box-shadow, rgb(15 23 42 / 20%) 0 8px 18px 0);
+    color: var(--tooltip-text-color, #dfdfdf);
+    font-size: var(--tooltip-font-size, 13px);
+    font-weight: var(--tooltip-font-weight, 430);
+    letter-spacing: var(--tooltip-letter-spacing, -0.15px);
+    line-height: var(--tooltip-line-height, 18px);
+    overflow: clip;
+    text-align: center;
+    white-space: nowrap;
+    animation-name: bloom-tip-in;
+}
+
+@keyframes bloom-tip-in {
+    from {
+        opacity: 0;
+    }
+}
+
 .bloom-muted {
     color: var(--bloom-fg-2);
 }

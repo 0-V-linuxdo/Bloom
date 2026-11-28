@@ -108,8 +108,12 @@ describe("StarChats", () => {
         expect(button.nextElementSibling?.id).toBe("overflow");
         expect(button.style.position).not.toBe("fixed");
         expect(button.getAttribute("aria-label")).toBe("Starred messages");
+        expect(button.getAttribute("data-bloom-tip")).toBe("Starred messages");
+        expect(button.getAttribute("data-bloom-tip-side")).toBe("bottom");
         const action = actionStar();
         expect(action.dataset.id).toBe("m1");
+        expect(action.getAttribute("data-bloom-tip")).toBe("Star");
+        expect(action.getAttribute("data-bloom-tip-side")).toBe("top");
         expect(action.previousElementSibling?.getAttribute("aria-label")).toBe("Copy message");
         expect(everest().querySelector("[data-bloom]")).toBeNull();
         expect(sidebar().querySelector("[data-bloom]")).toBeNull();
@@ -126,6 +130,7 @@ describe("StarChats", () => {
         expect(list()?.textContent).toContain("How tall is Everest?");
         expect(headerStar().classList.contains("bloom-star-chats-here")).toBe(true);
         expect(actionStar().getAttribute("aria-pressed")).toBe("true");
+        expect(actionStar().getAttribute("data-bloom-tip")).toBe("Unstar");
         list()?.querySelector<HTMLButtonElement>(".bloom-star-chats-unstar")?.click();
         expect(list()?.textContent).toContain("No starred messages in this chat");
         expect(actionStar().getAttribute("aria-pressed")).toBe("false");

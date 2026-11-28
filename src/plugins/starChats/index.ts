@@ -6,6 +6,7 @@
 
 import { definePluginSettings } from "@api/Settings";
 import { icon } from "@components/icons";
+import { TIP, TIP_SIDE } from "@components/tooltip";
 import { isHydrated } from "@host/ready";
 import { currentConversationId, isTemporaryChat } from "@host/route";
 import { Sel } from "@host/selectors";
@@ -163,10 +164,10 @@ function headerKebab() {
     return buttons.toSorted((a, b) => b.getBoundingClientRect().left - a.getBoundingClientRect().left || ((a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? 1 : -1))[0] ?? null;
 }
 
-function starIconButton(label: string, className: string, onClick: (event: MouseEvent) => void) {
+function starIconButton(label: string, className: string, onClick: (event: MouseEvent) => void, side?: string) {
     return h("button", {
         class: className,
-        attrs: { "type": "button", "aria-label": label },
+        attrs: { "type": "button", "aria-label": label, [TIP]: label, ...(side ? { [TIP_SIDE]: side } : {}) },
         on: {
             pointerdown: event => event.stopPropagation(),
             mousedown: event => event.stopPropagation(),
@@ -180,8 +181,10 @@ function starIconButton(label: string, className: string, onClick: (event: Mouse
 }
 
 function setPressed(button: HTMLButtonElement, pressed: boolean) {
+    const label = pressed ? "Unstar" : "Star";
     button.setAttribute("aria-pressed", String(pressed));
-    button.setAttribute("aria-label", pressed ? "Unstar" : "Star");
+    button.setAttribute("aria-label", label);
+    button.setAttribute(TIP, label);
 }
 
 function listVisible() {
@@ -243,7 +246,7 @@ function paintActions() {
                 const live = listTurns().find(item => messageIdOf(item) === messageId);
                 if (!cid || !live) return;
                 toggleStar({ conversationId: cid, messageId, role: live.role, snippet: snippetOf(live) });
-            });
+            }, "top");
             button.dataset.bloom = "message-star";
             button.dataset.place = "action";
             button.dataset.id = messageId;
@@ -342,6 +345,8 @@ function paintHeader() {
                 "data-place": "header",
                 "aria-label": "Starred messages",
                 "aria-expanded": "false",
+                [TIP]: "Starred messages",
+                [TIP_SIDE]: "bottom",
             },
             on: {
                 pointerdown: event => event.stopPropagation(),

@@ -128,6 +128,20 @@ describe("sidebar settings entry", () => {
         expect(document.querySelector('[data-bloom="menu-entry"]')).toBeNull();
     });
 
+    test("rail icon entries use a Bloom tip to the right instead of a title attribute", () => {
+        Object.assign(globalThis, { BLOOM_APP: true });
+        mount(LIVE_SHELL);
+        Settings.start?.();
+        const buttons = [...document.querySelectorAll<HTMLButtonElement>(".bloom-entry-rail .bloom-entry-button")];
+        expect(buttons.length).toBeGreaterThan(0);
+        for (const button of buttons) {
+            expect(button.getAttribute("title")).toBeNull();
+            expect(button.getAttribute("aria-label")).toBe("Bloom++ settings");
+            expect(button.getAttribute("data-bloom-tip")).toBe("Bloom++ settings");
+            expect(button.getAttribute("data-bloom-tip-side")).toBe("right");
+        }
+    });
+
     test("app overlay CSS hides hover entries until the account slot is hovered", () => {
         Object.assign(globalThis, { BLOOM_APP: true });
         const css = typeof Settings.styles === "function" ? Settings.styles() : "";

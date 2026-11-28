@@ -8,7 +8,7 @@ import { plugins } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import { button, switchControl } from "@components/controls";
 import { icon, type IconName } from "@components/icons";
-import { useTooltips } from "@components/tooltip";
+import { TIP, TIP_SIDE, useTooltips } from "@components/tooltip";
 import { useIdentityMarks } from "@host/identity";
 import { isHydrated } from "@host/ready";
 import { accountMenu, type MountKind, sidebarMounts } from "@host/sidebar";
@@ -118,8 +118,11 @@ function entry(kind: MountKind) {
     let dragged = false;
     const trigger = h("button", {
         class: cl("button"),
-        title: "Bloom++ settings",
-        attrs: { "type": "button", "aria-label": "Bloom++ settings" },
+        attrs: {
+            "type": "button",
+            "aria-label": "Bloom++ settings",
+            ...(kind === "rail" ? { [TIP]: "Bloom++ settings", [TIP_SIDE]: "right" } : {}),
+        },
         on: {
             click: event => {
                 event.preventDefault();
