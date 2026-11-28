@@ -123,7 +123,7 @@ function entry(kind: MountKind) {
         attrs: {
             "type": "button",
             "aria-label": "Bloom++ settings",
-            ...(kind === "rail" ? { [TIP]: "Bloom++ settings", [TIP_SIDE]: "right" } : {}),
+            ...(kind === "rail" ? { [TIP]: "Bloom++", [TIP_SIDE]: "right" } : {}),
         },
         on: {
             click: event => {

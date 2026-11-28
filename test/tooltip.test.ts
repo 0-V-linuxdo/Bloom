@@ -42,7 +42,7 @@ describe("useTooltips", () => {
     test("chrome tips wait and open to the requested side", async () => {
         stop = useTooltips();
         const button = document.createElement("button");
-        button.setAttribute(TIP, "Bloom++ settings");
+        button.setAttribute(TIP, "Bloom++");
         button.setAttribute(TIP_SIDE, "right");
         document.body.append(button);
         box(button, 8, 990, 40, 40);
@@ -52,7 +52,7 @@ describe("useTooltips", () => {
         expect(tip()).toBeNull();
         await new Promise(resolve => setTimeout(resolve, 160));
         const bubble = tip();
-        expect(bubble?.textContent).toBe("Bloom++ settings");
+        expect(bubble?.textContent).toBe("Bloom++");
         expect(bubble?.getAttribute("data-side")).toBe("right");
         const left = Number.parseFloat(bubble?.style.left ?? "");
         expect(left).toBeGreaterThanOrEqual(48);
@@ -61,7 +61,7 @@ describe("useTooltips", () => {
     test("leaving a chrome tip target before the delay keeps it hidden", async () => {
         stop = useTooltips();
         const button = document.createElement("button");
-        button.setAttribute(TIP, "Bloom++ settings");
+        button.setAttribute(TIP, "Bloom++");
         button.setAttribute(TIP_SIDE, "right");
         document.body.append(button);
         box(button, 8, 990, 40, 40);

@@ -155,7 +155,7 @@ describe("sidebar settings entry", () => {
         for (const button of buttons) {
             expect(button.getAttribute("title")).toBeNull();
             expect(button.getAttribute("aria-label")).toBe("Bloom++ settings");
-            expect(button.getAttribute("data-bloom-tip")).toBe("Bloom++ settings");
+            expect(button.getAttribute("data-bloom-tip")).toBe("Bloom++");
             expect(button.getAttribute("data-bloom-tip-side")).toBe("right");
         }
     });
