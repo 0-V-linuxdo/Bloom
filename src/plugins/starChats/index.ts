@@ -131,12 +131,33 @@ function actionCluster(bar: HTMLElement) {
     return inner ?? bar;
 }
 
+function headerMoreButtons() {
+    const seen = new Set<HTMLButtonElement>();
+    const buttons: HTMLButtonElement[] = [];
+    const consider = (button: Element | null) => {
+        if (!(button instanceof HTMLButtonElement) || seen.has(button)) return;
+        seen.add(button);
+        buttons.push(button);
+    };
+    for (const button of document.querySelectorAll(Sel.headerMore)) consider(button);
+    // The kebab's accessible name has drifted (More → Chat actions) while the tooltip still says More.
+    for (const tip of document.querySelectorAll("[role='tooltip']")) {
+        const label = normalizeText(tip.textContent ?? "");
+        if (label !== "More" && label !== "更多") continue;
+        const host = tip.parentElement;
+        consider(host?.querySelector("button[aria-haspopup='menu']") ?? tip.previousElementSibling);
+    }
+    return buttons;
+}
+
 function headerKebab() {
-    const buttons = [...document.querySelectorAll<HTMLButtonElement>(Sel.headerMore)].filter(button => {
+    const buttons = headerMoreButtons().filter(button => {
         if (button.dataset.bloom === "message-star" || button.closest("[data-bloom], [role='dialog'], [inert]")) return false;
         if (button.closest(Sel.sidebars)) return false;
         const box = button.getBoundingClientRect();
-        if (box.width === 0 && box.height === 0) return !!button.closest("header, #page-header");
+        if (box.width === 0 && box.height === 0) {
+            return !!button.closest("header, #page-header, [data-app-shell-header-toolbar], [role='toolbar'][aria-label='Chat toolbar' i]");
+        }
         return box.top >= 0 && box.top < 96 && box.left > window.innerWidth * 0.5;
     });
     return buttons.toSorted((a, b) => b.getBoundingClientRect().left - a.getBoundingClientRect().left || ((a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? 1 : -1))[0] ?? null;

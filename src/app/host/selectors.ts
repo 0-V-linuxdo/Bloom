@@ -51,7 +51,7 @@ export const Sel = {
     modelItem: '[role="menu"] [role="menuitemradio"], [role="menu"] [role="menuitem"]',
     effortSlider: '[role="menu"] [data-reasoning-slider]',
     homeHeading: 'main h1:not([aria-hidden="true"]), [role="main"] h1:not([aria-hidden="true"]), [data-testid="home-heading"], [data-homepage-takeover] h1, .heading-xl, [class~="heading-xl"]',
-    headerMore: 'button[aria-label="More" i], button[aria-label="更多"]',
+    headerMore: 'button[aria-label="More" i], button[aria-label="更多"], button[aria-label="Chat actions" i], button[aria-label="聊天操作"], button[aria-label="对话操作"], button.conversation-header-control[aria-haspopup="menu"], [data-app-shell-header-toolbar] button[aria-haspopup="menu"]',
     headerTitle: "[data-thread-title], [data-thread-title-trigger]",
     profile: 'button[aria-label="Open profile menu" i]',
     rightPanel: "aside[data-app-shell-focus-area='right-panel']",

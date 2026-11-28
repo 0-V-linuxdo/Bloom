@@ -38,6 +38,32 @@ const PAGE = `<div data-app-action-sidebar-scroll>
     <a href="${EVEREST}">Citation</a>
 </main>`;
 
+
+const PAGE_APP = `<div data-app-action-sidebar-scroll>
+    <a href="/">New chat</a>
+    <a href="${EVEREST}">Everest height</a>
+    <a href="/c/22222222-2222-4222-8222-222222222222">Pasta recipe</a>
+</div>
+<div aria-label="Chat toolbar" role="toolbar" data-app-shell-focus-area="main">
+    <div data-app-shell-header-toolbar="true" class="flex w-full items-center justify-between">
+        <div class="ms-auto flex items-center justify-end shrink-0 gap-toolbar-action">
+            <div id="chip" data-control-group>
+                <button type="button" id="overflow" class="conversation-header-control" aria-label="Chat actions" aria-haspopup="menu">${DOTS}</button>
+                <div role="tooltip">More</div>
+                <button type="button" id="sliders" class="conversation-header-control" aria-label="Summary">${SLIDERS}</button>
+            </div>
+        </div>
+    </div>
+</div>
+<main>
+    <div data-turn-key="t1">
+        <div data-message-author-role="user" data-message-id="m1">
+            <div class="whitespace-pre-wrap">How tall is Everest?</div>
+            <div class="turn-action-controls"><button type="button" aria-label="Copy message"></button></div>
+        </div>
+    </div>
+</main>`;
+
 const sidebar = () => document.querySelector("[data-app-action-sidebar-scroll]")!;
 const everest = () => document.querySelector<HTMLAnchorElement>(`a[href="${EVEREST}"]`)!;
 const headerStar = () => document.querySelector<HTMLButtonElement>('#chip > [data-place="header"]')!;
@@ -104,6 +130,30 @@ describe("StarChats", () => {
         expect(list()?.textContent).toContain("No starred messages in this chat");
         expect(actionStar().getAttribute("aria-pressed")).toBe("false");
         expect(sidebar().querySelector("[data-bloom]")).toBeNull();
+        expect(headerStar().nextElementSibling?.id).toBe("overflow");
+    });
+
+    test("the header star still sits left of the kebab when it is labeled Chat actions", () => {
+        history.pushState(null, "", EVEREST);
+        document.body.innerHTML = PAGE_APP;
+        layOut();
+        startPhase(StartAt.HostReady);
+        const button = headerStar();
+        expect(button.parentElement?.id).toBe("chip");
+        expect(button.nextElementSibling?.id).toBe("overflow");
+        expect(document.getElementById("overflow")?.getAttribute("aria-label")).toBe("Chat actions");
+        expect(button.getAttribute("aria-label")).toBe("Starred messages");
+        expect(actionStar().dataset.id).toBe("m1");
+    });
+
+    test("finds the kebab from its More tooltip when the accessible name is unrecognized", () => {
+        history.pushState(null, "", EVEREST);
+        document.body.innerHTML = PAGE_APP;
+        document.getElementById("overflow")?.setAttribute("aria-label", "Thread menu");
+        document.getElementById("overflow")?.classList.remove("conversation-header-control");
+        // Leave the tooltip and position so the More-tooltip fallback can still find it.
+        layOut();
+        startPhase(StartAt.HostReady);
         expect(headerStar().nextElementSibling?.id).toBe("overflow");
     });
 

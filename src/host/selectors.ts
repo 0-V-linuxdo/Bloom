@@ -46,7 +46,7 @@ export const Sel = {
     effortSlider: '[role="menu"] [data-reasoning-slider]',
 
     homeHeading: 'main h1:not([aria-hidden="true"]), [data-testid="home-heading"]',
-    headerMore: 'button[aria-label="More" i], button[aria-label="更多"]',
+    headerMore: 'button[aria-label="More" i], button[aria-label="更多"], button[aria-label="Chat actions" i], button[aria-label="聊天操作"], button[aria-label="对话操作"], button.conversation-header-control[aria-haspopup="menu"], [data-app-shell-header-toolbar] button[aria-haspopup="menu"]',
     rightPanel: "aside[data-app-shell-focus-area='right-panel']",
     summaryPanel: "[data-summary-panel-variant]",
 } as const;
