@@ -255,6 +255,25 @@ describe("StarChats", () => {
         expect(document.getElementById("cluster")?.lastElementChild?.getAttribute("data-place")).toBe("action");
     });
 
+    test("still lists a starred message when the stored conversation id uses a local prefix", () => {
+        history.pushState(null, "", EVEREST);
+        document.body.innerHTML = PAGE;
+        layOut();
+        const id = EVEREST.slice(3);
+        writeSetting("StarChats", "messages", [{
+            conversationId: `local:${id}`,
+            messageId: "m1",
+            role: "user",
+            snippet: "How tall is Everest?",
+            starredAt: 1,
+        }]);
+        startPhase(StartAt.HostReady);
+        expect(headerStar().classList.contains("bloom-star-chats-here")).toBe(true);
+        expect(actionStar().getAttribute("aria-pressed")).toBe("true");
+        headerStar().click();
+        expect(list()?.textContent).toContain("How tall is Everest?");
+    });
+
     test("keeps the header list open while the pointer crosses toward it", async () => {
         history.pushState(null, "", EVEREST);
         document.body.innerHTML = PAGE;

@@ -23,6 +23,7 @@ type RouteListener = (change: RouteChange) => void;
 
 const listeners = new Set<RouteListener>();
 let lastId: string | null = null;
+let lastKnownId: string | null = null;
 let stopWatching: (() => void) | undefined;
 
 export const conversationIdFromHref = (href: string) => {
@@ -30,7 +31,15 @@ export const conversationIdFromHref = (href: string) => {
     return match?.[1] ?? null;
 };
 
-export function currentConversationId() {
+const bareConversationId = (value: string) => value.replace(/^local:/, "").split(":").at(-1) ?? value;
+
+export function sameConversationId(a: string | null | undefined, b: string | null | undefined) {
+    if (!a || !b) return a === b;
+    if (a === b) return true;
+    return a.endsWith(b) || b.endsWith(a.replace(/^local:/, "")) || bareConversationId(a) === bareConversationId(b);
+}
+
+function selectedThreadId() {
     const selected = queryAll<HTMLElement>(Sel.threadRow).find(row => {
         const mark = row.getAttribute("data-app-action-sidebar-thread-selected");
         const active = row.getAttribute("data-app-action-sidebar-thread-active");
@@ -38,6 +47,20 @@ export function currentConversationId() {
         return mark === "true" || active === "true" || current === "page" || current === "true";
     });
     return selected?.getAttribute("data-app-action-sidebar-thread-id") ?? null;
+}
+
+function composerThreadId() {
+    const raw = document.querySelector(Sel.composerConversation)?.getAttribute("data-above-composer-conversation-id")?.trim();
+    return raw || null;
+}
+
+export function currentConversationId() {
+    const selected = selectedThreadId();
+    const composer = composerThreadId();
+    const id = selected
+        ?? (lastKnownId && composer && sameConversationId(lastKnownId, composer) ? lastKnownId : composer);
+    lastKnownId = id;
+    return id;
 }
 
 export const isHomePath = () => !currentConversationId();
@@ -48,7 +71,7 @@ export const isTemporaryChat = () => false;
 
 function check() {
     const id = currentConversationId();
-    if (id === lastId) return;
+    if (sameConversationId(id, lastId)) return;
     const { href } = location;
     const change: RouteChange = { prevHref: href, href, prevId: lastId, id };
     lastId = id;
@@ -69,7 +92,7 @@ function startWatching() {
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ["data-app-action-sidebar-thread-selected", "data-app-action-sidebar-thread-id"],
+            attributeFilter: ["data-app-action-sidebar-thread-selected", "data-app-action-sidebar-thread-id", "data-above-composer-conversation-id"],
         });
     };
     observe();

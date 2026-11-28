@@ -4,14 +4,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 
 import { pluginIssue, registerPlugins } from "../src/api/PluginManager";
 import { caretLine, composerInput, readDraft, writeDraft } from "../src/app/host/composer";
 import { syncLandmarks } from "../src/app/host/landmarks";
 import { conversationData, HARVEST_GRACE_MS, HARVEST_SETTLE_MS } from "../src/app/host/network";
 import { ingest, parseNotification, protocol } from "../src/app/host/protocol";
-import { currentConversationId } from "../src/app/host/route";
+import { currentConversationId, isHomePath } from "../src/app/host/route";
 import { sidebarMounts } from "../src/app/host/sidebar";
 import { listTurns } from "../src/app/host/thread";
 import BetterQuotes from "../src/plugins/betterQuotes";
@@ -61,9 +61,15 @@ describe("app protocol", () => {
 });
 
 describe("app route", () => {
+    afterEach(() => {
+        document.body.replaceChildren();
+        currentConversationId();
+    });
+
     test("reads the selected sidebar thread id", () => {
         mount(APP_SHELL);
         expect(currentConversationId()).toBe(THREAD);
+        expect(isHomePath()).toBe(false);
     });
 
     test("reads the selected sidebar thread id when the row has no layout box", () => {
@@ -71,6 +77,42 @@ describe("app route", () => {
         const row = document.querySelector<HTMLElement>("[data-app-action-sidebar-thread-row]");
         Object.defineProperty(row, "getClientRects", { value: () => ({ length: 0 }) });
         expect(currentConversationId()).toBe(THREAD);
+    });
+
+    test("keeps the conversation id from the composer when the sidebar is collapsed", () => {
+        const bare = THREAD.replace(/^local:/, "");
+        mount(`<div data-app-navigation-rail></div>
+<div data-chatgpt-composer data-composer-input>
+  <div data-above-composer-conversation-id="${bare}"></div>
+  <div contenteditable="true" class="ProseMirror"><p>hello</p></div>
+</div>`);
+        expect(currentConversationId()).toBe(bare);
+        expect(isHomePath()).toBe(false);
+    });
+
+    test("keeps the sidebar id after the selected row unmounts if the composer still names that chat", () => {
+        const bare = THREAD.replace(/^local:/, "");
+        mount(APP_SHELL);
+        document.querySelector("[data-chatgpt-composer]")?.setAttribute("data-above-composer-conversation-id", bare);
+        expect(currentConversationId()).toBe(THREAD);
+        document.querySelector("[data-app-action-sidebar-scroll]")?.remove();
+        expect(currentConversationId()).toBe(THREAD);
+        expect(isHomePath()).toBe(false);
+    });
+
+    test("prefers the selected sidebar thread when both sources are present", () => {
+        mount(APP_SHELL);
+        document.querySelector("[data-chatgpt-composer]")?.setAttribute("data-above-composer-conversation-id", "other-id");
+        expect(currentConversationId()).toBe(THREAD);
+    });
+
+    test("clears the conversation id on the home composer", () => {
+        mount(`<div data-app-navigation-rail></div>
+<div data-chatgpt-composer data-composer-input>
+  <div contenteditable="true" class="ProseMirror"><p></p></div>
+</div>`);
+        expect(currentConversationId()).toBeNull();
+        expect(isHomePath()).toBe(true);
     });
 });
 

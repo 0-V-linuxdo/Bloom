@@ -67,21 +67,28 @@ function messages(): StarredMessage[] {
         && typeof item.starredAt === "number");
 }
 
+const bareConversationId = (value: string) => value.replace(/^local:/, "").split(":").at(-1) ?? value;
+
+function sameConversation(a: string, b: string) {
+    if (a === b) return true;
+    return a.endsWith(b) || b.endsWith(a.replace(/^local:/, "")) || bareConversationId(a) === bareConversationId(b);
+}
+
 function mine(): StarredMessage[] {
     const id = currentConversationId();
     if (!id) return [];
-    return messages().filter(item => item.conversationId === id);
+    return messages().filter(item => sameConversation(item.conversationId, id));
 }
 
 function hasStar(conversationId: string, messageId: string) {
-    return messages().some(item => item.conversationId === conversationId && item.messageId === messageId);
+    return messages().some(item => sameConversation(item.conversationId, conversationId) && item.messageId === messageId);
 }
 
 function toggleStar(item: Omit<StarredMessage, "starredAt">) {
     const current = messages();
-    const on = current.some(star => star.conversationId === item.conversationId && star.messageId === item.messageId);
+    const on = current.some(star => sameConversation(star.conversationId, item.conversationId) && star.messageId === item.messageId);
     settings.store.messages = on
-        ? current.filter(star => !(star.conversationId === item.conversationId && star.messageId === item.messageId))
+        ? current.filter(star => !(sameConversation(star.conversationId, item.conversationId) && star.messageId === item.messageId))
         : [{ ...item, starredAt: Date.now() }, ...current].slice(0, MAX);
 }
 
