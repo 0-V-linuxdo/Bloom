@@ -94,8 +94,8 @@ function toggleStar(item: Omit<StarredMessage, "starredAt">) {
 
 function messageIdOf(turn: Turn) {
     return turn.messageIds[0]
-        || turn.el.closest("[data-turn-key]")?.getAttribute("data-turn-key")
-        || turn.el.getAttribute("data-turn-key")
+        || turn.el.closest("[data-turn-key]")?.getAttribute("data-turn-key")?.replace(/^history-content:/, "")
+        || turn.el.getAttribute("data-turn-key")?.replace(/^history-content:/, "")
         || "";
 }
 

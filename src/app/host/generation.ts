@@ -9,7 +9,7 @@ import { createEmitter } from "@utils/events";
 
 import { isStopVisible } from "./composer";
 import { protocol, type ProtocolNote } from "./protocol";
-import { currentConversationId, onRouteChange, type RouteChange } from "./route";
+import { currentConversationId, onRouteChange, type RouteChange, sameConversationId } from "./route";
 import { Sel } from "./selectors";
 
 const TICK_MS = 250;
@@ -84,7 +84,7 @@ function evaluateGeneration() {
 }
 
 function onRoute({ prevId, id }: RouteChange) {
-    if (prevId === id) return;
+    if (sameConversationId(prevId, id)) return;
     if (generating) {
         protocolHeld = false;
         quietSince = null;

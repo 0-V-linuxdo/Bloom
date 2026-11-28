@@ -1,7 +1,7 @@
 {
   "name": "bloompp",
-  "version": "2.0.129",
-  "description": "Bloom++ — a Void++-style plugin host for chatgpt.com",
+  "version": "2.0.130",
+  "description": "Bloom++ \u2014 a Void++-style plugin host for chatgpt.com",
   "homepage": "https://github.com/0-V-linuxdo/Bloom#readme",
   "bugs": {
     "url": "https://github.com/0-V-linuxdo/Bloom/issues"

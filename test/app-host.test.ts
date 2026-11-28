@@ -8,6 +8,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 import { pluginIssue, registerPlugins } from "../src/api/PluginManager";
 import { caretLine, composerInput, readDraft, writeDraft } from "../src/app/host/composer";
+import { conversationTitle } from "../src/app/host/conversation";
 import { syncLandmarks } from "../src/app/host/landmarks";
 import { conversationData, HARVEST_GRACE_MS, HARVEST_SETTLE_MS } from "../src/app/host/network";
 import { ingest, parseNotification, protocol } from "../src/app/host/protocol";
@@ -114,6 +115,19 @@ describe("app route", () => {
         expect(currentConversationId()).toBeNull();
         expect(isHomePath()).toBe(true);
     });
+
+    test("uses the page title for a local: alias when the sidebar is collapsed", () => {
+        const bare = THREAD.replace(/^local:/, "");
+        document.title = "Everest | ChatGPT";
+        mount(`<div data-app-navigation-rail></div>
+<div data-chatgpt-composer data-composer-input>
+  <div data-above-composer-conversation-id="${bare}"></div>
+  <div contenteditable="true" class="ProseMirror"><p>hello</p></div>
+</div>`);
+        expect(currentConversationId()).toBe(bare);
+        expect(conversationTitle(THREAD)).toBe("Everest");
+        expect(conversationTitle(bare)).toBe("Everest");
+    });
 });
 
 describe("app composer", () => {
@@ -201,6 +215,20 @@ describe("app thread", () => {
         const turns = listTurns();
         expect(turns.map(turn => turn.role)).toEqual(["user", "assistant", "user", "assistant"]);
         expect(turns.map(turn => turn.messageIds[0])).toEqual(["turn:t1", "msg_a1", "turn:t2", "msg_a2"]);
+    });
+
+    test("gives each user bubble under a shared turn-key a distinct message id", () => {
+        mount(`${APP_SHELL}<div data-app-action-timeline-scroll>
+            <div data-turn-key="history-content:turn:t1">
+                <div class="group/user-message"><div class="whitespace-pre-wrap">First question</div></div>
+                <div class="group/user-message"><div class="whitespace-pre-wrap">Follow-up</div></div>
+                <div class="group/user-message"><div class="whitespace-pre-wrap">Another follow-up</div></div>
+                <div data-response-annotation-target="msg_a1"><div data-markdown-text-style="assistant-message">Reply</div></div>
+            </div>
+        </div>`);
+        const turns = listTurns();
+        expect(turns.map(turn => turn.role)).toEqual(["user", "user", "user", "assistant"]);
+        expect(turns.map(turn => turn.messageIds[0])).toEqual(["turn:t1", "turn:t1#1", "turn:t1#2", "msg_a1"]);
     });
 });
 

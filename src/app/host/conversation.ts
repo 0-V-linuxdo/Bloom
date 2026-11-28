@@ -6,7 +6,7 @@
 
 import { normalizeText } from "@utils/misc";
 
-import { currentConversationId } from "./route";
+import { currentConversationId, sameConversationId } from "./route";
 import { sidebarTitle } from "./sidebar";
 
 const GENERIC_TITLES = new Set(["chatgpt", "new chat", "新聊天", "codex"]);
@@ -18,5 +18,5 @@ function pageTitle() {
 
 export function conversationTitle(id: string | null) {
     if (!id) return null;
-    return sidebarTitle(id) ?? (id === currentConversationId() ? pageTitle() : null);
+    return sidebarTitle(id) ?? (sameConversationId(id, currentConversationId()) ? pageTitle() : null);
 }

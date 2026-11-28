@@ -68,8 +68,17 @@ export function unitMessageIds(unit: Element) {
     if (own.length) return own;
     const nested = [...new Set([...unit.querySelectorAll(MESSAGE_UNIT)].flatMap(ownMessageIds))];
     if (nested.length) return nested;
-    const key = unit.closest("[data-turn-key]")?.getAttribute("data-turn-key")?.replace(/^history-content:/, "");
-    return key && searchUnitRole(unit) === "user" ? [key] : [];
+    const host = unit.closest("[data-turn-key]");
+    const key = host?.getAttribute("data-turn-key")?.replace(/^history-content:/, "");
+    if (!key || searchUnitRole(unit) !== "user") return [];
+    const siblings = host
+        ? [...host.querySelectorAll<HTMLElement>(Sel.userBubble)].filter(el =>
+            searchUnitRole(el) === "user"
+            && !el.parentElement?.closest(Sel.userBubble)
+            && el.closest("[data-turn-key]") === host)
+        : [];
+    const index = siblings.indexOf(unit as HTMLElement);
+    return index > 0 ? [`${key}#${index}`] : [key];
 }
 
 export function outerMessageUnits(root = threadRoot()) {
