@@ -132,6 +132,6 @@ describe("sidebar settings entry", () => {
         Object.assign(globalThis, { BLOOM_APP: true });
         const css = typeof Settings.styles === "function" ? Settings.styles() : "";
         expect(css).toContain("inset:auto");
-        expect(css).toContain("[data-bloom=entry].bloom-entry-hover:not(:hover > *)");
+        expect(css).toContain("[data-bloom=entry].bloom-entry-hover:not(:hover, :has(~ :hover))");
     });
 });

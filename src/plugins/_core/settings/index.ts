@@ -262,7 +262,7 @@ export default definePlugin({
         ? "[data-app-navigation-rail] [data-bloom=entry]{position:absolute;inset:auto;left:50%;bottom:100%;transform:translateX(-50%);width:max-content;margin:0;padding-block:0.25rem;pointer-events:none;z-index:5;display:flex;justify-content:center}"
             + "[data-app-navigation-rail]>[data-bloom=entry]{bottom:2.75rem}"
             + "[data-app-navigation-rail] [data-bloom=entry] .bloom-entry-button{pointer-events:auto}"
-            + "[data-app-navigation-rail] [data-bloom=entry].bloom-entry-hover:not(:hover > *){display:none;transition:display 0s 0.2s allow-discrete}"
+            + "[data-app-navigation-rail]>[data-bloom=entry].bloom-entry-hover:not(:hover, :has(~ :hover)){display:none;transition:display 0s 0.2s allow-discrete}"
         : ""}.${cl("hover")}{${POSITION_VAR}:${settings.store.entryPosition}}`,
     start() {
         adoptEntryDefaults();

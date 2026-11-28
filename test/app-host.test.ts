@@ -116,19 +116,22 @@ describe("app composer", () => {
 });
 
 describe("app sidebar", () => {
-    test("overlays the settings entry on the profile slot, not as a flex sibling", () => {
+    test("overlays the settings entry on the rail, outside the profile slot", () => {
         mount("<div data-app-navigation-rail><div class=\"relative shrink-0 w-9\"><div class=\"flex min-w-0 flex-1 justify-center\"><button aria-label=\"Open profile menu\" aria-haspopup=\"menu\">P</button></div></div></div>");
         for (const rail of document.querySelectorAll<HTMLElement>("[data-app-navigation-rail]")) show(rail);
         const mounts = sidebarMounts();
         expect(mounts).toHaveLength(1);
         expect(mounts[0].kind).toBe("rail");
+        const rail = document.querySelector<HTMLElement>("[data-app-navigation-rail]");
         const slot = document.querySelector(".relative.shrink-0");
         const wrap = document.querySelector(".flex.min-w-0");
         const profile = document.querySelector('[aria-label="Open profile menu"]');
         const node = document.createElement("div");
         node.setAttribute("data-bloom", "entry");
         mounts[0].insert(node);
-        expect(slot?.contains(node)).toBe(true);
+        expect(node.parentElement).toBe(rail);
+        expect(node.nextElementSibling).toBe(slot);
+        expect(slot?.contains(node)).toBe(false);
         expect(wrap?.contains(node)).toBe(false);
         expect(profile?.parentElement === wrap).toBe(true);
         expect(wrap?.childElementCount).toBe(1);

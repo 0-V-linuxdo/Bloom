@@ -32,4 +32,26 @@ describe("host bar colors", () => {
         expect(styles).toContain(".bloom-entry-rail .bloom-entry-button");
         expect(styles).toContain("color: var(--bloom-fg-3)");
     });
+
+    test("the always-visible rail entry uses the official icon-button hover plate", () => {
+        const styles = read("src/plugins/_core/settings/styles.css");
+        expect(styles).toContain(".bloom-entry-rail:not(.bloom-entry-hover) .bloom-entry-button::before");
+        expect(styles).toContain("border-radius: var(--radius-md, 0.5rem)");
+        expect(styles).toContain("color: var(--color-text-emphasis, var(--bloom-fg))");
+        expect(styles).toContain("transition: opacity 0.15s, color 0.15s");
+        expect(styles).toContain("transition: opacity 0.15s, background-color 0.15s, transform 0.15s, box-shadow 0.15s, border-color 0.15s");
+        expect(styles).toContain(".bloom-entry-rail:not(.bloom-entry-hover) .bloom-entry-button:hover");
+        expect(styles).toContain("background-color: transparent");
+    });
+
+    test("header and action stars use the official icon-button hover plate", () => {
+        const styles = read("src/plugins/starChats/styles.css");
+        expect(styles).toContain("button.bloom-star-chats-star::before");
+        expect(styles).toContain("button.bloom-star-chats-toggle::before");
+        expect(styles).toContain("border-radius: var(--radius-md, 0.5rem)");
+        expect(styles).toContain('button.bloom-star-chats-toggle[data-place="header"]');
+        expect(styles).toContain("border-radius: 9999px");
+        expect(styles).toContain("color: var(--color-text-emphasis, var(--bloom-fg))");
+        expect(styles).toContain("transition: opacity 0.15s, color 0.15s");
+    });
 });

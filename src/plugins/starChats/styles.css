@@ -19,14 +19,33 @@ button.bloom-star-chats-unstar {
 
 button.bloom-star-chats-star,
 button.bloom-star-chats-toggle {
+    position: relative;
     display: inline-flex;
     flex: none;
     align-items: center;
     justify-content: center;
     width: 1.75rem;
     height: 1.75rem;
-    border-radius: 0.375rem;
+    border-radius: var(--radius-md, 0.5rem);
+    background-color: transparent;
     color: var(--bloom-fg-3);
+    transition: opacity 0.15s, color 0.15s;
+}
+
+button.bloom-star-chats-toggle[data-place="header"] {
+    border-radius: 9999px;
+}
+
+button.bloom-star-chats-star::before,
+button.bloom-star-chats-toggle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--bloom-hover);
+    opacity: 0;
+    transition: opacity 0.15s, background-color 0.15s, transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    pointer-events: none;
 }
 
 button.bloom-star-chats-star[aria-pressed="true"],
@@ -50,7 +69,20 @@ button.bloom-star-chats-unstar .bloom-icon {
 }
 
 button.bloom-star-chats-star:hover,
-button.bloom-star-chats-toggle:hover,
+button.bloom-star-chats-toggle:hover {
+    background-color: transparent;
+}
+
+button.bloom-star-chats-star:hover:not([aria-pressed="true"]),
+button.bloom-star-chats-toggle:hover:not(.bloom-star-chats-here) {
+    color: var(--color-text-emphasis, var(--bloom-fg));
+}
+
+button.bloom-star-chats-star:hover::before,
+button.bloom-star-chats-toggle:hover::before {
+    opacity: 1;
+}
+
 button.bloom-star-chats-unstar:hover,
 button.bloom-star-chats-jump:hover {
     background: var(--bloom-hover);

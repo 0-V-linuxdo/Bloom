@@ -56,6 +56,33 @@
     color: var(--bloom-fg-3);
 }
 
+.bloom-entry-rail:not(.bloom-entry-hover) .bloom-entry-button {
+    position: relative;
+    border-radius: var(--radius-md, 0.5rem);
+    background-color: transparent;
+    transition: opacity 0.15s, color 0.15s;
+}
+
+.bloom-entry-rail:not(.bloom-entry-hover) .bloom-entry-button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--bloom-hover);
+    opacity: 0;
+    transition: opacity 0.15s, background-color 0.15s, transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    pointer-events: none;
+}
+
+.bloom-entry-rail:not(.bloom-entry-hover) .bloom-entry-button:hover {
+    color: var(--color-text-emphasis, var(--bloom-fg));
+    background-color: transparent;
+}
+
+.bloom-entry-rail:not(.bloom-entry-hover) .bloom-entry-button:hover::before {
+    opacity: 1;
+}
+
 :has(> .bloom-entry-hover) {
     anchor-scope: --bloom-account;
 }

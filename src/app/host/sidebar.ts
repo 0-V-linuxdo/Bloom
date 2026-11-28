@@ -42,7 +42,13 @@ export function sidebarMounts(): SidebarMount[] {
         return [{
             kind: "rail" as const,
             anchor: host,
-            insert: (node: HTMLElement) => (host === profile ? rail : host).append(node),
+            insert: (node: HTMLElement) => {
+                if (host.parentElement === rail) {
+                    if (node.parentElement !== rail || node.nextElementSibling !== host) host.before(node);
+                    return;
+                }
+                if (node.parentElement !== rail) rail.append(node);
+            },
         }];
     });
 }
