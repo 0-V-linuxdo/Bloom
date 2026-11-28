@@ -53,9 +53,15 @@ html[data-theme="dark"] .ComposerLayoutRoot-XCKS7O { --composer-layout-surface-b
 export const newShell = theme => `${HEAD(theme)}
 <body>
 <div class="sidebar">
-  <nav>
+  <nav role="navigation" aria-label="Home">
+    <div class="sidebar-header relative z-10">
+      <div><button type="button" aria-label="Switch mode, current mode: Codex">Codex</button><button type="button" aria-label="View activity"></button><button type="button" aria-label="Search"></button></div>
+      <div data-appearance="plain" class="nav-list mb-2" id="sidebar-new-chat-list">
+        <div class="min-w-0 flex-1" id="sidebar-new-chat-wrap"><button type="button" data-testid="create-new-chat-button" id="sidebar-new-chat-capsule">New chat</button></div>
+      </div>
+    </div>
     <div data-app-action-sidebar-scroll>
-      <a data-testid="create-new-chat-button" href="/">New chat</a>
+      <div class="nav-section-title"><span>Recents</span><button type="button" aria-label="New chat" id="recents-new-chat">+</button></div>
       <a href="/c/11111111-1111-4111-8111-111111111111">Everest height</a>
       <a href="/c/22222222-2222-4222-8222-222222222222">Pasta recipe</a>
       <a data-testid="upgrade-button" href="/upgrade">Upgrade plan</a>

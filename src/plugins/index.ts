@@ -22,6 +22,7 @@ import MessageTimestamps from "./messageTimestamps";
 import NoDictation from "./noDictation";
 import NoShareLink from "./noShareLink";
 import NoSidebarIdentity from "./noSidebarIdentity";
+import NoSidebarNewChat from "./noSidebarNewChat";
 import PromptQueue from "./promptQueue";
 import RecentTopics from "./recentTopics";
 import ResponseNotification from "./responseNotification";
@@ -49,6 +50,7 @@ const list: Plugin[] = [
     NoDictation,
     NoShareLink,
     NoSidebarIdentity,
+    NoSidebarNewChat,
     PromptQueue,
     RecentTopics,
     ResponseNotification,

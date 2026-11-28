@@ -15,6 +15,7 @@ Plugins:
 | NoShareLink | Off | Hide the conversation header Share button and the project Share button. CSS-only. |
 | NoDictation | Off | Hide the composer Dictation (speech-to-text) button. Does not hide Voice mode. CSS-only. |
 | NoSidebarIdentity | On | Hide the display name next to the sidebar avatar. Optional: enlarge Plus/Pro/Free type, or collapse the empty name line so the plan sits on the avatar midline. CSS-only. |
+| NoSidebarNewChat | On | Hide the full-width New chat capsule under the sidebar header. The Recents plus and the rail stay. CSS plus a text mark, like Cleaner’s Invite hide. |
 | CustomSidebarIdentity | Off | Replace the sidebar avatar and display name. Empty fields keep the official values. Paste or crop an image; optional account-menu header. |
 | RecentTopics | On | Switch recently opened chats with Ctrl+` (title + last-turn preview). |
 | Cleaner | On | Hide Download apps, the composer “can make mistakes” notice, upgrade CTAs, locked models, home GPT promo, Free ads, and the Team “Turn on auto-reload” banner. CSS-only. |

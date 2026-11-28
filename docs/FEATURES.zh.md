@@ -395,6 +395,15 @@ CSS 为主。设置：`hideShareChat`（会话头部 Share 和用户消息操作
 - 不显示回复预览：后台会话的回复走 WebSocket，Bloom 读不到正文（Void++ 的 `showPreview` 没有移植）。app 构建里侧栏没有这个标记，不会弹出。
 - 设置：`keepUntilDismissed`（默认假）、`duration`（0–20 秒，默认 6；0 等于不自动关闭）。
 
+### 4.24 NoSidebarNewChat — 隐藏侧栏顶部的 New chat 胶囊
+
+默认开｜`Init`｜ui
+
+- 隐藏侧栏标题栏（Codex / 空间 / 项目头下面）那条占满宽度的 New chat / 新聊天 胶囊按钮，连带着只装着它的那一两层 `div`（新壳里是带 `mb-2` 的 `group/nav-list`），避免留下空白。
+- 不隐藏 Recents 标题旁那个只有 `aria-label="New chat"` 的加号、收起 rail 上的入口、项目行里的 “Start new chat in …”，也不隐藏会话标题恰好叫 New chat 的链接。
+- 设置：`hideSidebarNewChat`（默认真）。关掉或停用插件后按钮重新出现。
+- 新壳的胶囊在滚动区 `[data-app-action-sidebar-scroll]` 上面的 header 里，是带可见文字 “New chat” / “新聊天” 的 `<button>`，通常没有 aria-label。靠可见文字识别后标成 `data-bloom-new-chat`，再由 CSS 隐藏；旧壳侧栏里指向首页的 `a[href="/"]` 且文字同样是 New chat / 新聊天 的链接一并隐藏。
+
 ## 5. 设置键总表（兼容性清单）
 
 | 插件 | 可见设置 | 隐藏数据 |
@@ -418,6 +427,7 @@ CSS 为主。设置：`hideShareChat`（会话头部 Share 和用户消息操作
 | BetterQuotes | `jumpToPassage` `persistAcrossChats` | — |
 | UserQuotes | `italic` `quotes` | — |
 | TemporaryChat | `openNewAsTemporary` | — |
+| NoSidebarNewChat | `hideSidebarNewChat` | — |
 | CompleteToast | `keepUntilDismissed` `duration` | — |
 | BetterNavigator | `showAssistant` `jumpEffect` | — |
 | MessageTimestamps | `sourceTimeZone` `hideOwnMessages` | `stamps` |

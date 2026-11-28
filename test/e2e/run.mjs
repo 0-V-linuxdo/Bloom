@@ -204,6 +204,11 @@ async function newShellSuite(browser) {
     }));
     check("Cleaner keeps the composer that shares a wrapper with the notice", await page.evaluate(() => ["[data-chatgpt-composer]", ".ComposerLayoutRoot-XCKS7O", ".ProseMirror"].every(selector => document.querySelector(selector).getClientRects().length)));
     check("Cleaner hides Invite team members in the sidebar only", await page.evaluate(() => !document.querySelector(".invite-wrap").getClientRects().length && !!document.querySelector(".invite-main").getClientRects().length));
+    check("NoSidebarNewChat hides the header New chat capsule and its wrappers", await page.evaluate(() => ["#sidebar-new-chat-capsule", "#sidebar-new-chat-wrap", "#sidebar-new-chat-list"].every(selector => getComputedStyle(document.querySelector(selector)).display === "none")));
+    check("NoSidebarNewChat keeps the Recents plus, rail plus, and Codex header", await page.evaluate(() => ["#recents-new-chat", '[data-app-navigation-rail] a[href="/"]', 'button[aria-label="Switch mode, current mode: Codex"]', 'button[aria-label="View activity"]', 'button[aria-label="Search"]'].every(selector => {
+        const el = document.querySelector(selector);
+        return !!el && getComputedStyle(el).display !== "none" && !el.hasAttribute("data-bloom-new-chat");
+    })));
     check("Cleaner hides the disclaimer", await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="thread-disclaimer"]')).display === "none"));
     check("Cleaner hides the disclaimer on GPT pages", await page.evaluate(() => {
         const sticky = document.createElement("div");
@@ -252,7 +257,7 @@ async function newShellSuite(browser) {
     await page.locator(".bloom-settings-hint").hover();
     check("panel hint tooltip shows at once on hover", (await page.locator(".bloom-tooltip").textContent({ timeout: 300 }).catch(() => "")).includes("Some need a reload"));
     await page.screenshot({ path: resolve(shots, "panel-hint-light.png"), clip: { x: 0, y: 0, width: 1280, height: 260 } });
-    check("panel lists 24 plugins", await page.locator(".bloom-settings-card").count() === 24);
+    check("panel lists 25 plugins", await page.locator(".bloom-settings-card").count() === 25);
     await page.locator('[data-bloom="settings"] input[type=search]').fill("queue");
     check("panel search filters", await page.locator(".bloom-settings-card").count() === 1);
     await page.locator('[data-bloom="settings"] input[type=search]').fill("");
