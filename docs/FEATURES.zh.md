@@ -313,12 +313,14 @@ CSS 为主。设置：`hideShareChat`（会话头部 Share 和用户消息操作
 纯 CSS 模糊（`blur(6px)`），每项一个开关（默认全开）：
 - `conversations`：侧栏 Recents 会话标题，以及 RecentTopics 切换器里的标题和预览（悬停该项时取消模糊）。
 - `projects`：侧栏项目名、切换器里的项目名（悬停取消）。旧壳的项目是 `a[href*="/g/g-p-"]` 链接；新壳侧栏没有项目链接，项目行是 `div[role=button][data-app-action-sidebar-project-row]`（带 `data-app-action-sidebar-project-label`），整行模糊，悬停该行取消。项目下的会话是 `/g/g-p-…/c/…` 链接，归 `conversations` 管。
-- `accountAvatar`：账号头像（含自定义头像）。
-- `accountName`：账号显示名。
-- `accountEmail`：账号芯片和下拉菜单里的邮箱。新壳（2026-09 实机）的账号芯片和菜单里都不显示邮箱，这一项只对旧壳生效。
+- `accountAvatar`：账号头像（含自定义头像），以及官方 Settings 的 Account / Profile 页上的头像。
+- `accountName`：账号显示名，以及官方 Settings 的 Account / Profile 页上的姓名和用户名。
+- `accountEmail`：账号芯片和下拉菜单里的邮箱，以及官方 Settings 的 Account 页上的邮箱。新壳（2026-09 实机）的账号芯片和菜单里都不显示邮箱，芯片/菜单这一项只对旧壳生效；Settings 页上的邮箱始终适用。
+- `accountAge`：官方 Settings 的 Account 页上的年龄、年龄验证或出生年份。
+- `accountPlan`：官方 Settings 的 Account 页上的套餐。
 - `headerTitle`：页面顶部当前会话标题。新壳顶栏没有会话标题，这一项只对旧壳生效。两项都保留，因为 ChatGPT 仍在 A/B，旧壳用户还会看到这两处。
 
-不模糊 Bloom++ 行、Bloom++ 面板、输入框、模型选择器、Voice、Share。
+不模糊 Bloom++ 行、Bloom++ 面板、输入框、模型选择器、Voice、Share，以及 Settings 里与身份无关的控件（例如删除账号按钮、API 密钥、其它设置项）。
 
 ### 4.16 GreetingCustomizer — 自定义首页问候语
 
@@ -431,7 +433,7 @@ CSS 为主。设置：`hideShareChat`（会话头部 Share 和用户消息操作
 | CompleteToast | `keepUntilDismissed` `duration` | — |
 | BetterNavigator | `showAssistant` `jumpEffect` | — |
 | MessageTimestamps | `sourceTimeZone` `hideOwnMessages` | `stamps` |
-| StreamerMode | `conversations` `projects` `accountAvatar` `accountName` `accountEmail` `headerTitle` | — |
+| StreamerMode | `conversations` `projects` `accountAvatar` `accountName` `accountEmail` `accountAge` `accountPlan` `headerTitle` | — |
 | SidebarIdentityOpacity | `opacity` `fadeAvatar` | — |
 | GreetingCustomizer | `mode` `order` `intervalSec` `heroOnlyOutsideProject` | `greetings` `index` `lastRandom` |
 

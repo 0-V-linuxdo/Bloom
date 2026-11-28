@@ -26,10 +26,12 @@ function groups() {
             ? ["[data-app-action-sidebar-project-label]"]
             : [`${SIDEBAR} a:is([href*="/project"], [href*="/g/g-p-"])`, "[data-app-action-sidebar-project-row]", ".bloom-recent-project"], hover: true, row: "[data-app-action-sidebar-project-row]" },
         accountAvatar: { selectors: BLOOM_APP
-            ? ["[data-bloom-profile] img", "[data-bloom-menu] img"]
-            : ["[data-bloom-profile-avatar]", "[data-bloom-menu-avatar]", "[data-bloom-profile] img", "[data-bloom-csi-avatar]"], hover: false },
-        accountName: { selectors: ["[data-bloom-profile-name]", "[data-bloom-menu-name]"], hover: false },
-        accountEmail: { selectors: ["[data-bloom-profile-email]", "[data-bloom-menu-email]", '[role="menu"] a[href^="mailto:"]'], hover: false },
+            ? ["[data-bloom-profile] img", "[data-bloom-menu] img", "[data-bloom-settings-avatar]"]
+            : ["[data-bloom-profile-avatar]", "[data-bloom-menu-avatar]", "[data-bloom-profile] img", "[data-bloom-csi-avatar]", "[data-bloom-settings-avatar]"], hover: false },
+        accountName: { selectors: ["[data-bloom-profile-name]", "[data-bloom-menu-name]", "[data-bloom-settings-name]", "[data-bloom-settings-username]", Sel.settingsAccountName, Sel.settingsAccountUsername], hover: false },
+        accountEmail: { selectors: ["[data-bloom-profile-email]", "[data-bloom-menu-email]", '[role="menu"] a[href^="mailto:"]', "[data-bloom-settings-email]", Sel.settingsAccountEmail], hover: false },
+        accountAge: { selectors: ["[data-bloom-settings-age]", Sel.settingsAccountAge], hover: false },
+        accountPlan: { selectors: ["[data-bloom-settings-plan]", Sel.settingsAccountPlan], hover: false },
         headerTitle: { selectors: BLOOM_APP
             ? [`[data-thread-title]${SIDEBAR_TITLE}`, `[data-thread-title-trigger]${SIDEBAR_TITLE}`]
             : ["#page-header h1", '[data-testid="conversation-title"]', '[data-testid="thread-title"]', "header [data-conversation-title]"], hover: false },
@@ -39,9 +41,11 @@ function groups() {
 const settings = definePluginSettings({
     conversations: { type: OptionType.BOOLEAN, description: "Blur conversation titles in the sidebar and the recent chats switcher.", default: true },
     projects: { type: OptionType.BOOLEAN, description: "Blur project names.", default: true },
-    accountAvatar: { type: OptionType.BOOLEAN, description: "Blur the account avatar.", default: true },
-    accountName: { type: OptionType.BOOLEAN, description: "Blur the account name.", default: true },
-    accountEmail: { type: OptionType.BOOLEAN, description: "Blur the account email.", default: true },
+    accountAvatar: { type: OptionType.BOOLEAN, description: "Blur the account avatar, including on the official Settings page.", default: true },
+    accountName: { type: OptionType.BOOLEAN, description: "Blur the account name and username, including on the official Settings page.", default: true },
+    accountEmail: { type: OptionType.BOOLEAN, description: "Blur the account email, including on the official Settings page.", default: true },
+    accountAge: { type: OptionType.BOOLEAN, description: "Blur the age or birth year on the official Settings account page.", default: true },
+    accountPlan: { type: OptionType.BOOLEAN, description: "Blur the plan on the official Settings account page.", default: true },
     headerTitle: { type: OptionType.BOOLEAN, description: "Blur the conversation title at the top of the page.", default: true },
 });
 
@@ -108,7 +112,7 @@ let controller: AbortController | undefined;
 
 export default definePlugin({
     name: "StreamerMode",
-    description: "Blur conversation titles, project names and your account details while you stream.",
+    description: "Blur conversation titles, project names and your account details, including official Settings, while you stream.",
     authors: ["Bloom contributors"],
     tags: ["privacy", "ui"],
     icon: "eyeOff",

@@ -7,7 +7,7 @@
 import { isVisible } from "@utils/dom";
 import { normalizeText } from "@utils/misc";
 
-import { markIdentity } from "../../host/sidebar";
+import { markIdentity, textLeaves } from "../../host/sidebar";
 import { queryAll, queryVisible } from "./query";
 import { Sel } from "./selectors";
 
@@ -19,7 +19,7 @@ export interface SidebarMount {
     insert(node: HTMLElement): void;
 }
 
-export { markIdentity };
+export { markIdentity, textLeaves };
 
 const rails = () => queryAll<HTMLElement>(Sel.rail).filter(isVisible);
 

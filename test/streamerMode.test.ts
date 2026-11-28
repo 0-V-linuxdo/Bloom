@@ -28,3 +28,21 @@ describe("StreamerMode hover lift", () => {
         expect(css()).not.toMatch(/:is\(\[data-thread-title\],\[data-thread-title-trigger\]\)\{[^}]*blur\(6px\)/);
     });
 });
+
+describe("StreamerMode settings account coverage", () => {
+    test("default CSS blurs official Settings account fields", () => {
+        const styles = css();
+        expect(styles).toContain("[data-bloom-settings-avatar]");
+        expect(styles).toContain("[data-bloom-settings-name]");
+        expect(styles).toContain("[data-bloom-settings-username]");
+        expect(styles).toContain("[data-bloom-settings-email]");
+        expect(styles).toContain("[data-bloom-settings-age]");
+        expect(styles).toContain("[data-bloom-settings-plan]");
+        expect(styles).toContain("#account-name");
+        expect(styles).toContain("#account-username");
+        expect(styles).toContain("#account-email");
+        expect(styles).toContain("#account-plan");
+        expect(styles).toContain("#account-age-verification");
+        expect(styles).not.toContain("#account-delete");
+    });
+});

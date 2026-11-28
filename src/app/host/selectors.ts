@@ -54,6 +54,12 @@ export const Sel = {
     headerMore: 'button[aria-label="More" i], button[aria-label="更多"], button[aria-label="Chat actions" i], button[aria-label="聊天操作"], button[aria-label="对话操作"], button.conversation-header-control[aria-haspopup="menu"], [data-app-shell-header-toolbar] button[aria-haspopup="menu"]',
     headerTitle: "[data-thread-title], [data-thread-title-trigger]",
     profile: 'button[aria-label="Open profile menu" i]',
+    settingsNav: 'nav[aria-label="Settings" i], nav[aria-label="设置"], nav[aria-label="設定"]',
+    settingsAccountName: "#account-name",
+    settingsAccountUsername: "#account-username",
+    settingsAccountEmail: "#account-email",
+    settingsAccountPlan: "#account-plan",
+    settingsAccountAge: "#account-age-verification",
     rightPanel: "aside[data-app-shell-focus-area='right-panel']",
     summaryPanel: "[data-summary-panel-variant]",
 } as const;
