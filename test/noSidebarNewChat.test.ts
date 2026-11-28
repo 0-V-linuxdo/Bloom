@@ -8,6 +8,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 import { registerPlugins, setPluginEnabled, startPhase } from "../src/api/PluginManager";
 import { writeSetting } from "../src/api/Settings";
+import appPlugins from "../src/app/plugins";
 import NoSidebarNewChat from "../src/plugins/noSidebarNewChat";
 import { StartAt } from "../src/utils/types";
 
@@ -46,6 +47,10 @@ afterEach(() => {
 });
 
 describe("NoSidebarNewChat", () => {
+    test("is included in the ChatGPT app plugin list", () => {
+        expect(appPlugins).toContain(NoSidebarNewChat);
+    });
+
     test("hides the sidebar header New chat capsule and its wrappers", async () => {
         document.body.innerHTML = HEADER;
         startPhase(StartAt.Init);
