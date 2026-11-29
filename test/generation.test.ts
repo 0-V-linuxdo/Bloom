@@ -6,9 +6,9 @@
 
 import { beforeAll, beforeEach, describe, expect, test } from "bun:test";
 
-import { type FallOutcome, generation, startGeneration } from "../src/host/generation";
-import { network } from "../src/host/network";
-import { checkRoute } from "../src/host/route";
+import { type FallOutcome, generation, startGeneration } from "../sites/chatgpt/web-host/generation";
+import { network } from "../sites/chatgpt/web-host/network";
+import { checkRoute } from "../sites/chatgpt/web-host/route";
 
 const SETTLE_MS = 800;
 const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";

@@ -6,11 +6,11 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { registerPlugins, setPluginEnabled, startPhase } from "../src/api/PluginManager";
-import { writeSetting } from "../src/api/Settings";
-import appPlugins from "../src/app/plugins";
-import NoSidebarNewChat from "../src/plugins/noSidebarNewChat";
-import { StartAt } from "../src/utils/types";
+import { registerPlugins, setPluginEnabled, startPhase } from "../sites/chatgpt/api/PluginManager";
+import { writeSetting } from "../sites/chatgpt/api/Settings";
+import NoSidebarNewChat from "../sites/chatgpt/plugins/noSidebarNewChat";
+import { StartAt } from "../sites/chatgpt/utils/types";
+import appPlugins from "../sites/chatgpt-app/plugins";
 
 registerPlugins([NoSidebarNewChat]);
 

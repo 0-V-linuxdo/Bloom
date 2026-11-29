@@ -6,7 +6,7 @@
 
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
 
-import { applyModel, readModel } from "../src/host/model";
+import { applyModel, readModel } from "../sites/chatgpt/web-host/model";
 
 beforeAll(() => {
     HTMLElement.prototype.getClientRects = function () {

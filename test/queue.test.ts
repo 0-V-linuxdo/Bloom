@@ -6,11 +6,11 @@
 
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
 
-import { registerPlugins } from "../src/api/PluginManager";
-import { writeSetting } from "../src/api/Settings";
-import { generation, startGeneration } from "../src/host/generation";
-import { checkRoute } from "../src/host/route";
-import plugin from "../src/plugins/promptQueue";
+import { registerPlugins } from "../sites/chatgpt/api/PluginManager";
+import { writeSetting } from "../sites/chatgpt/api/Settings";
+import plugin from "../sites/chatgpt/plugins/promptQueue";
+import { generation, startGeneration } from "../sites/chatgpt/web-host/generation";
+import { checkRoute } from "../sites/chatgpt/web-host/route";
 
 const CHAT = "/c/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 

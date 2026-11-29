@@ -6,9 +6,9 @@
 
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
 
-import { registerPlugins } from "../src/api/PluginManager";
-import { writeSetting } from "../src/api/Settings";
-import plugin from "../src/plugins/composerOpacity";
+import { registerPlugins } from "../sites/chatgpt/api/PluginManager";
+import { writeSetting } from "../sites/chatgpt/api/Settings";
+import plugin from "../sites/chatgpt/plugins/composerOpacity";
 
 const css = () => (typeof plugin.styles === "function" ? plugin.styles() : plugin.styles);
 

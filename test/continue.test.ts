@@ -6,9 +6,9 @@
 
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
 
-import { readDraft } from "../src/host/composer";
-import { startGeneration } from "../src/host/generation";
-import plugin from "../src/plugins/continue";
+import plugin from "../sites/chatgpt/plugins/continue";
+import { readDraft } from "../sites/chatgpt/web-host/composer";
+import { startGeneration } from "../sites/chatgpt/web-host/generation";
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 

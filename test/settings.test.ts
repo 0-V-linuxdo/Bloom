@@ -6,8 +6,8 @@
 
 import { describe, expect, test } from "bun:test";
 
-import { definePluginSettings, flushSettings, loadSettings, onSettingChange, parseBag, readSetting, STORAGE_KEY, writeSetting } from "../src/api/Settings";
-import { OptionType } from "../src/utils/types";
+import { definePluginSettings, flushSettings, loadSettings, onSettingChange, parseBag, readSetting, STORAGE_KEY, writeSetting } from "../sites/chatgpt/api/Settings";
+import { OptionType } from "../sites/chatgpt/utils/types";
 
 const saveFromOtherTab = (plugins: Record<string, Record<string, unknown>>) => {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");

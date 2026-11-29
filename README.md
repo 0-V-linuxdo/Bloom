@@ -50,22 +50,29 @@ The settings shell **follows chatgpt.com's own theme**. ChatStateFavicons **keep
 
 ```bash
 bun install
-bun run build        # userscript/Bloom.user.js and the update copies
+bun run prepare:framework   # once: pin Userscript++ into .build-deps/ (see build-dependencies.json)
+bun run build               # userscript/Bloom.user.js, update copies, and Bloom.app.user.js
 bun run tsc
 bun run lint
 bun run lint:styles
-bun test             # unit tests on fixtures of both ChatGPT shells
-bun run e2e          # Chromium against a local mock ChatGPT page
+bun test                    # unit tests on fixtures of both ChatGPT shells
+bun run e2e                 # Chromium against a local mock ChatGPT page
 ```
+
+`bun run build` prepares the framework automatically when `.build-deps/UserscriptPP` is missing. `USPP_DIR` can point at another already-prepared copy. The framework tree is not committed.
 
 ## Architecture
 
-- `src/api`: settings store (`BloomSettings` in `localStorage`) and the plugin manager.
-- `src/host`: everything Bloom++ knows about chatgpt.com, in one place. Selectors for both shells, routing, the composer, the thread, the sidebar, and a single `fetch` tap that reads the page's own conversation and reply-stream responses. `generation.ts` turns those into rise and fall events that the favicon, notification, queue and Recents status plugins share.
-- `src/components`: small DOM controls and icons, themed from ChatGPT's own CSS variables.
-- `src/plugins`: one folder per plugin, each built with `definePlugin` and `definePluginSettings` as in Void++.
+Bloom++ is a [Userscript++](https://github.com/0-V-linuxdo/UserscriptPP) site script (the same integration pattern as [GG++](https://github.com/0-V-linuxdo/GGPP)). The pinned framework commit and archive hashes are in `build-dependencies.json` and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The script runs at `document-start` so the `fetch` tap sees the first conversation request. It only adds `<style>` to `<head>` early, and waits for the ChatGPT shell to mount and go idle before it touches `<body>`.
+- `sites/chatgpt/`: web site adapter, plugins, settings migration, and shared API / components / utils. Host code for chatgpt.com is `web-host/`; `#host/*` switches to `app-host/` in the official ChatGPT app.
+- `sites/chatgpt-app/`: second entry that emits `userscript/Bloom.app.user.js` for loopback CDP inject (`@match app://*/*`).
+- `sites/chatgpt/api`: settings store and the plugin manager. Existing `BloomSettings` in `localStorage` is imported once into Userscript++ storage (`UserscriptPP:bloom:settings` and the v2 per-plugin keys) and still written through so old keys keep working.
+- `sites/chatgpt/web-host`: everything Bloom++ knows about chatgpt.com, in one place. Selectors for both shells, routing, the composer, the thread, the sidebar, and a read-only observation of the page's own conversation and reply-stream responses (the Userscript++ network hook, or Bloom's `fetch` tap in tests). `generation.ts` turns those into rise and fall events that the favicon, notification, queue and Recents status plugins share.
+- `sites/chatgpt/components`: small DOM controls and icons, themed from ChatGPT's own CSS variables.
+- `sites/chatgpt/plugins`: one folder per plugin, each built with `definePlugin` and `definePluginSettings` as in Void++, registered through the Userscript++ plugin API.
+
+The script runs at `document-start` so the network hook sees the first conversation request. Styles use `document.adoptedStyleSheets`. Nodes are inserted into `<body>` only after ChatGPT has hydrated (site `ready` / `StartAt.HostReady`).
 
 ## License
 

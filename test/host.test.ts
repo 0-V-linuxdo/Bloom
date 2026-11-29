@@ -6,13 +6,13 @@
 
 import { describe, expect, test } from "bun:test";
 
-import { readDraft, sendButton, stopButton, writeDraft } from "../src/host/composer";
-import { parseConversation } from "../src/host/network";
-import { isHydrated } from "../src/host/ready";
-import { checkRoute, conversationIdFromHref, currentConversationId } from "../src/host/route";
-import { Sel } from "../src/host/selectors";
-import { accountMenu, conversationLinks, markIdentity, profileChips, projectName, sidebarMounts } from "../src/host/sidebar";
-import { listTurns, outerMessageUnits, turnSummary, unitMessageIds } from "../src/host/thread";
+import { readDraft, sendButton, stopButton, writeDraft } from "../sites/chatgpt/web-host/composer";
+import { parseConversation } from "../sites/chatgpt/web-host/network";
+import { isHydrated } from "../sites/chatgpt/web-host/ready";
+import { checkRoute, conversationIdFromHref, currentConversationId } from "../sites/chatgpt/web-host/route";
+import { Sel } from "../sites/chatgpt/web-host/selectors";
+import { accountMenu, conversationLinks, markIdentity, profileChips, projectName, sidebarMounts } from "../sites/chatgpt/web-host/sidebar";
+import { listTurns, outerMessageUnits, turnSummary, unitMessageIds } from "../sites/chatgpt/web-host/thread";
 import { LIVE_SHELL, mount, NEW_SHELL, OLD_SHELL } from "./fixtures";
 
 const textMessage = (id: string, role: string, part: string, time = 1) => ({ id, author: { role }, create_time: time, content: { content_type: "text", parts: [part] } });

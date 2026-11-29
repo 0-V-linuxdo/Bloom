@@ -6,7 +6,7 @@
 
 import { describe, expect, test } from "bun:test";
 
-import { overlayText } from "../src/utils/dom";
+import { overlayText } from "../sites/chatgpt/utils/dom";
 
 describe("overlayText", () => {
     test("paints spaces through a CSS string, not attr()", () => {

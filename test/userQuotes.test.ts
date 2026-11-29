@@ -6,10 +6,10 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { registerPlugins, setPluginEnabled, startPhase } from "../src/api/PluginManager";
-import { writeSetting } from "../src/api/Settings";
-import UserQuotes from "../src/plugins/userQuotes";
-import { StartAt } from "../src/utils/types";
+import { registerPlugins, setPluginEnabled, startPhase } from "../sites/chatgpt/api/PluginManager";
+import { writeSetting } from "../sites/chatgpt/api/Settings";
+import UserQuotes from "../sites/chatgpt/plugins/userQuotes";
+import { StartAt } from "../sites/chatgpt/utils/types";
 
 registerPlugins([UserQuotes]);
 

@@ -256,7 +256,45 @@ async function newShellSuite(browser) {
     await page.waitForSelector('[data-bloom="settings"]');
     await page.locator(".bloom-settings-hint").hover();
     check("panel hint tooltip shows at once on hover", (await page.locator(".bloom-tooltip").textContent({ timeout: 300 }).catch(() => "")).includes("Some need a reload"));
+    const hintChrome = await page.evaluate(() => {
+        const tip = document.querySelector(".bloom-tooltip");
+        const tabs = document.querySelector(".bloom-settings-tabs");
+        if (!tip || !tabs) return { ok: false, reason: "missing" };
+        const style = getComputedStyle(tip);
+        const bg = style.backgroundColor;
+        const transparent = bg === "transparent" || bg === "rgba(0, 0, 0, 0)";
+        const padded = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].some(key => parseFloat(style[key]) > 0);
+        const a = tip.getBoundingClientRect();
+        const b = tabs.getBoundingClientRect();
+        const overlap = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        return { ok: !transparent && padded && !overlap, background: bg, padding: style.padding, overlap };
+    });
+    check("panel hint tooltip has chrome and does not overlap tabs", hintChrome.ok, JSON.stringify(hintChrome));
     await page.screenshot({ path: resolve(shots, "panel-hint-light.png"), clip: { x: 0, y: 0, width: 1280, height: 260 } });
+    const footerChrome = await page.evaluate(() => {
+        const card = document.querySelector(".bloom-settings-card");
+        const footer = card?.querySelector(".bloom-settings-card-footer");
+        if (!card || !footer) return { ok: false };
+        const cardStyle = getComputedStyle(card);
+        const footerStyle = getComputedStyle(footer);
+        return {
+            ok: cardStyle.borderBottomWidth === "1px" && footerStyle.borderTopWidth === "1px" && footerStyle.borderTopStyle === "solid",
+            cardBorderBottom: cardStyle.borderBottomWidth,
+            footerBorderTop: `${footerStyle.borderTopWidth} ${footerStyle.borderTopStyle} ${footerStyle.borderTopColor}`,
+        };
+    });
+    check("plugin card keeps a 1px bottom border and a footer divider", footerChrome.ok, JSON.stringify(footerChrome));
+    await page.locator(".bloom-settings-card", { hasText: "BetterNavigator" }).locator('[aria-label="Settings"]').hover();
+    const slidersChrome = await page.evaluate(() => {
+        const tip = document.querySelector(".bloom-tooltip");
+        if (!tip) return { ok: false };
+        const style = getComputedStyle(tip);
+        const bg = style.backgroundColor;
+        const transparent = bg === "transparent" || bg === "rgba(0, 0, 0, 0)";
+        const padded = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"].some(key => parseFloat(style[key]) > 0);
+        return { ok: !transparent && padded && (tip.textContent || "").includes("Settings"), background: bg, padding: style.padding, text: tip.textContent };
+    });
+    check("card sliders tooltip has chrome", slidersChrome.ok, JSON.stringify(slidersChrome));
     check("panel lists 25 plugins", await page.locator(".bloom-settings-card").count() === 25);
     await page.locator('[data-bloom="settings"] input[type=search]').fill("queue");
     check("panel search filters", await page.locator(".bloom-settings-card").count() === 1);
@@ -797,7 +835,7 @@ async function defaultEntrySuite(browser) {
     check("the hover entry hides while the account menu is open", !await expanded.isVisible());
     await page.locator('[data-bloom="menu-entry"]').click();
     check("the account menu entry opens the panel", await page.locator('[data-bloom="settings"]').count() === 1);
-    await page.locator(".bloom-settings-card", { hasText: "Settings" }).first().locator('[aria-label="Settings"]').click();
+    await page.locator(".bloom-settings-card").filter({ has: page.locator(".bloom-settings-card-name", { hasText: /^Settings$/ }) }).locator('[aria-label="Settings"]').click();
     await page.locator(".bloom-settings-popup button", { hasText: "Reset position" }).click();
     check("Reset position puts the sidebar entry back on the right", await expanded.evaluate(wrap => getComputedStyle(wrap).getPropertyValue("--bloom-entry-x").trim() === "1"));
     const [always, onHover] = [0, 1].map(index => page.locator('.bloom-settings-popup [role="switch"]').nth(index));

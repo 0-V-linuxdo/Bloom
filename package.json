@@ -1,7 +1,7 @@
 {
   "name": "bloompp",
-  "version": "2.0.130",
-  "description": "Bloom++ \u2014 a Void++-style plugin host for chatgpt.com",
+  "version": "2.1.0",
+  "description": "Bloom++ \u2014 a Void++-style plugin host for chatgpt.com, built on the Userscript++ architecture",
   "homepage": "https://github.com/0-V-linuxdo/Bloom#readme",
   "bugs": {
     "url": "https://github.com/0-V-linuxdo/Bloom/issues"
@@ -14,15 +14,17 @@
   "author": "0-V-linuxdo & Bloom contributors",
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "build:dev": "node build.mjs --dev",
-    "watch": "node build.mjs --watch",
-    "tsc": "tsc --noEmit",
-    "lint": "oxlint -c .oxlintrc.json src test",
-    "lint:fix": "oxlint -c .oxlintrc.json --fix src test",
-    "lint:styles": "stylelint \"src/**/*.css\"",
-    "lint:styles:fix": "stylelint \"src/**/*.css\" --fix",
-    "test": "bun test",
+    "prepare:framework": "node scripts/prepare-framework.mjs",
+    "generate": "node scripts/generate.mjs",
+    "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --dev",
+    "watch": "node scripts/build.mjs --watch",
+    "tsc": "node scripts/generate.mjs && tsc --noEmit",
+    "lint": "oxlint -c .oxlintrc.json sites test",
+    "lint:fix": "oxlint -c .oxlintrc.json --fix sites test",
+    "lint:styles": "stylelint \"sites/**/*.css\"",
+    "lint:styles:fix": "stylelint \"sites/**/*.css\" --fix",
+    "test": "node scripts/generate.mjs && bun test",
     "e2e": "node test/e2e/run.mjs",
     "check:update-urls": "node scripts/check-update-urls.mjs"
   },
@@ -41,5 +43,12 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "imports": {
+    "#api/*": "./sites/chatgpt/api/*",
+    "#components/*": "./sites/chatgpt/components/*",
+    "#host/*": "./sites/chatgpt/host/*",
+    "#plugins/*": "./sites/chatgpt/plugins/*",
+    "#utils/*": "./sites/chatgpt/utils/*"
   }
 }

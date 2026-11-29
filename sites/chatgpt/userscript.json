@@ -1,0 +1,34 @@
+{
+    "id": "bloom",
+    "name": "Bloom++",
+    "namespace": "https://github.com/0-V-linuxdo/Bloom",
+    "description": "Void++-style plugin host for chatgpt.com. Tab favicon, input history, recent chats, reply notify, next-prompt queue, Recents status, wider thread, thread outline, message times, streamer blur, custom home greeting, custom sidebar identity, hide Share, Dictation, sidebar name, Download apps, upgrade CTAs, and ads.",
+    "author": "0-V-linuxdo & Bloom contributors",
+    "version": "2.1.0",
+    "license": "GPL-3.0-or-later",
+    "icon": "https://raw.githubusercontent.com/0-V-linuxdo/Bloom/refs/heads/v2/assets/logos/app-icon/bloom-icon.svg",
+    "fileName": "Bloom",
+    "global": "BloomPP",
+    "globalInProduction": false,
+    "match": [
+        "https://chatgpt.com/*",
+        "https://*.chatgpt.com/*",
+        "https://chat.openai.com/*"
+    ],
+    "connect": [
+        "*"
+    ],
+    "grants": [
+        "GM_setClipboard",
+        "GM_registerMenuCommand",
+        "GM_notification",
+        "GM_xmlhttpRequest",
+        "GM.getValue",
+        "GM.setValue",
+        "GM.deleteValue",
+        "GM.listValues",
+        "unsafeWindow"
+    ],
+    "homepage": "https://github.com/0-V-linuxdo/Bloom",
+    "supportURL": "https://github.com/0-V-linuxdo/Bloom/issues"
+}

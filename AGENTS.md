@@ -1,13 +1,18 @@
 # Bloom++
 
-Plugin host for chatgpt.com in the style of Void++ (`definePlugin`, `definePluginSettings`, PluginManager, one userscript). Version 2 is a clean-room rewrite against [docs/FEATURES.zh.md](docs/FEATURES.zh.md), which is the behaviour spec. Pull `v2` before any change; Tampermonkey never downgrades, so a release version must be higher than the one on `v2`.
+Plugin host for chatgpt.com in the style of Void++ (`definePlugin`, `definePluginSettings`, PluginManager), built as a [Userscript++](https://github.com/0-V-linuxdo/UserscriptPP) site script. Version 2 is a clean-room rewrite against [docs/FEATURES.zh.md](docs/FEATURES.zh.md), which is the behaviour spec. Pull `v2` before any change; Tampermonkey never downgrades, so a release version must be higher than the one on `v2`.
+
+The framework is not vendored. `scripts/prepare-framework.mjs` downloads the pinned public archive from `build-dependencies.json` (commit, `archiveUrl`, SHA-256 of the tarball and of upstream `package-lock.json`) into `.build-deps/UserscriptPP` (gitignored) and runs `npm ci`. `USPP_DIR` may point at another already-prepared tree. The script refuses to replace an existing dest. Do not modify, patch, or fork the extracted framework; adapt Bloom only through the public API (`U` factory, site adapter, plugins, `userscript.json`, `build --site-dir`).
 
 ## Layout
 
-- `src/api`: `Settings.ts` (the `BloomSettings` bag, kept only in `localStorage`), `PluginManager.ts`.
-- `src/host`: the only place that knows chatgpt.com. `selectors.ts` holds the selectors for the 2026-09 shell and the old shell side by side. Plugins never keep their own copy of host selectors.
-- `src/components`: DOM controls, icons and `base.css` theme tokens (`--bloom-*`, read from ChatGPT's `--color-*` or old `--text-*` variables with fallbacks).
-- `src/plugins/<name>/index.ts`, optional `styles.css`; `_core/settings` is the panel and sidebar entry.
+- `sites/chatgpt/`: web site adapter (`index.ts`, `userscript.json`, `runtime.ts`, `migrate.ts`). Feature plugins live in `sites/chatgpt/plugins/<name>/`. Shared host facades are `sites/chatgpt/host/` (web vs app at runtime). Web-only host code is `sites/chatgpt/web-host/`; the official ChatGPT.app host is `sites/chatgpt/app-host/`. API, components and utils stay next to the site (`sites/chatgpt/api`, `components`, `utils`).
+- `sites/chatgpt-app/`: second site/entry that builds `userscript/Bloom.app.user.js` (`@match app://*/*`). Its `plugins/` folders re-export the shared plugin tree, omitting web-only plugins. The `@host` split is preserved via `#host/*` facades.
+- `sites/chatgpt/api`: `Settings.ts` (legacy `BloomSettings` bag in `localStorage`, mirrored after migration into Userscript++ storage: `UserscriptPP:bloom:settings` / v2 per-plugin keys), `PluginManager.ts`.
+- `sites/chatgpt/web-host` and `app-host`: the only places that know chatgpt.com / the app shell. `selectors.ts` holds the selectors for the 2026-09 shell and the old shell side by side. Plugins never keep their own copy of host selectors.
+- `sites/chatgpt/components`: DOM controls, icons and `base.css` theme tokens (`--bloom-*`, read from ChatGPT's `--color-*` or old `--text-*` variables with fallbacks). Framework chrome may use `uspp-bloom-` prefixes; Bloom feature UI keeps the `bloom-` prefix.
+- `sites/chatgpt/plugins/<name>/index.ts`, optional `styles.css`; `plugins/settings` is the Bloom++ panel and sidebar entry (registered with Userscript++ as `settings` so it does not collide with the framework `Settings` plugin). Hidden required plugins `_boot` and `_host` start host services and wait for hydration.
+- `scripts/build.mjs` invokes the framework build (`node scripts/build.mjs --site-dir … --out userscript`) and still writes `Bloom.user.js`, `Bloom.latest.user.js`, `Bloom.update.user.js` through `Bloom.update5.user.js`, and `Bloom.app.user.js`. It also stages the Dock LaunchAgent inject copy when that path is already installed.
 
 ## Rules that keep chatgpt.com alive
 

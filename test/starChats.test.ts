@@ -6,10 +6,10 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { registerPlugins, setPluginEnabled, startPhase } from "../src/api/PluginManager";
-import { writeSetting } from "../src/api/Settings";
-import StarChats from "../src/plugins/starChats";
-import { StartAt } from "../src/utils/types";
+import { registerPlugins, setPluginEnabled, startPhase } from "../sites/chatgpt/api/PluginManager";
+import { writeSetting } from "../sites/chatgpt/api/Settings";
+import StarChats from "../sites/chatgpt/plugins/starChats";
+import { StartAt } from "../sites/chatgpt/utils/types";
 
 registerPlugins([StarChats]);
 

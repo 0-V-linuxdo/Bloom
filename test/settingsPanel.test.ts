@@ -6,11 +6,11 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { registerPlugins } from "../src/api/PluginManager";
-import { readSetting } from "../src/api/Settings";
-import Settings from "../src/plugins/_core/settings";
-import { closePanel, openPanel } from "../src/plugins/_core/settings/panel";
-import NoDictation from "../src/plugins/noDictation";
+import { registerPlugins } from "../sites/chatgpt/api/PluginManager";
+import { readSetting } from "../sites/chatgpt/api/Settings";
+import NoDictation from "../sites/chatgpt/plugins/noDictation";
+import Settings from "../sites/chatgpt/plugins/settings";
+import { closePanel, openPanel } from "../sites/chatgpt/plugins/settings/panel";
 
 registerPlugins([Settings, NoDictation]);
 

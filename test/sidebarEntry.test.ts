@@ -6,9 +6,9 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { registerPlugins } from "../src/api/PluginManager";
-import { readSetting, writeSetting } from "../src/api/Settings";
-import Settings from "../src/plugins/_core/settings";
+import { registerPlugins } from "../sites/chatgpt/api/PluginManager";
+import { readSetting, writeSetting } from "../sites/chatgpt/api/Settings";
+import Settings from "../sites/chatgpt/plugins/settings";
 import { LIVE_SHELL, mount, NEW_SHELL } from "./fixtures";
 
 registerPlugins([Settings]);

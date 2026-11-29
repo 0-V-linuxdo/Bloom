@@ -6,7 +6,7 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { TIP, TIP_SIDE, useTooltips } from "../src/components/tooltip";
+import { TIP, TIP_SIDE, useTooltips } from "../sites/chatgpt/components/tooltip";
 
 const tip = () => document.querySelector<HTMLElement>("[data-bloom=tooltip]");
 

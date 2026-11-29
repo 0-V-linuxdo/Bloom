@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { mountOverlay, promoteOverlay } from "../src/utils/overlay";
+import { mountOverlay, promoteOverlay } from "../sites/chatgpt/utils/overlay";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
@@ -42,13 +42,13 @@ describe("overlay stacking", () => {
     });
 
     test("Bloom overlays share one z scale and hide the app pane resizer under modal overlays", () => {
-        const base = read("src/components/base.css");
+        const base = read("sites/chatgpt/components/base.css");
         expect(base).toContain("--bloom-z-overlay: 2147483000");
         expect(base).toContain("--bloom-z-tooltip: 2147483647");
         expect(base).toContain("[popover][class*=\"panel-resizer\"]");
         expect(base).toContain("[data-bloom=\"settings\"]");
-        expect(read("src/plugins/_core/settings/styles.css")).toContain("z-index: var(--bloom-z-overlay)");
-        expect(read("src/plugins/betterNavigator/styles.css")).toContain("z-index: var(--bloom-z-chrome)");
-        expect(read("src/plugins/starChats/styles.css")).toContain("z-index: var(--bloom-z-float)");
+        expect(read("sites/chatgpt/plugins/settings/styles.css")).toContain("z-index: var(--bloom-z-overlay)");
+        expect(read("sites/chatgpt/plugins/betterNavigator/styles.css")).toContain("z-index: var(--bloom-z-chrome)");
+        expect(read("sites/chatgpt/plugins/starChats/styles.css")).toContain("z-index: var(--bloom-z-float)");
     });
 });

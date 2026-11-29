@@ -6,14 +6,14 @@
 
 import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from "bun:test";
 
-import * as network from "../src/host/network";
+import * as network from "../sites/chatgpt/web-host/network";
 
-const networkPath = require.resolve("../src/host/network");
+const networkPath = require.resolve("../sites/chatgpt/web-host/network");
 const real = { ...network };
 mock.module(networkPath, () => ({ ...real, harvestSettled: () => false }));
 
-const { checkRoute } = await import("../src/host/route");
-const { default: navigator } = await import("../src/plugins/betterNavigator");
+const { checkRoute } = await import("../sites/chatgpt/web-host/route");
+const { default: navigator } = await import("../sites/chatgpt/plugins/betterNavigator");
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const pane = (body: string) => `<main><div data-app-action-timeline-scroll style="overflow:auto;height:240px;width:480px">${body}</div></main>`;

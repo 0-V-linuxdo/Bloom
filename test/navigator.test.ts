@@ -6,10 +6,10 @@
 
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
 
-import { startGeneration } from "../src/host/generation";
-import { network, parseConversation } from "../src/host/network";
-import { checkRoute } from "../src/host/route";
-import navigator from "../src/plugins/betterNavigator";
+import navigator from "../sites/chatgpt/plugins/betterNavigator";
+import { startGeneration } from "../sites/chatgpt/web-host/generation";
+import { network, parseConversation } from "../sites/chatgpt/web-host/network";
+import { checkRoute } from "../sites/chatgpt/web-host/route";
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const markedTick = () => document.querySelector(".bloom-nav-tick-current")?.getAttribute("title");

@@ -27,7 +27,9 @@
     },
     "ignorePatterns": [
         "node_modules",
-        "userscript"
+        "userscript",
+        ".build-deps",
+        "sites/**/*.css.js"
     ],
     "rules": {
         "simple-header/header": [
@@ -223,7 +225,8 @@
     "overrides": [
         {
             "files": [
-                "src/plugins/**/index.ts"
+                "sites/chatgpt/plugins/**/index.ts",
+                "sites/chatgpt-app/plugins/**/index.ts"
             ],
             "rules": {
                 "no-useless-escape": "off"

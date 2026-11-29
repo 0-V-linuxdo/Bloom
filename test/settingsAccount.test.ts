@@ -6,7 +6,7 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { markSettingsAccount } from "../src/host/identity";
+import { markSettingsAccount } from "../sites/chatgpt/web-host/identity";
 
 const accountPage = `
 <nav aria-label="Settings">

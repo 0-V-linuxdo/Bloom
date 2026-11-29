@@ -6,10 +6,10 @@
 
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
 
-import { registerPlugins } from "../src/api/PluginManager";
-import { writeSetting } from "../src/api/Settings";
-import { checkRoute } from "../src/host/route";
-import plugin from "../src/plugins/greetingCustomizer";
+import { registerPlugins } from "../sites/chatgpt/api/PluginManager";
+import { writeSetting } from "../sites/chatgpt/api/Settings";
+import plugin from "../sites/chatgpt/plugins/greetingCustomizer";
+import { checkRoute } from "../sites/chatgpt/web-host/route";
 
 beforeAll(() => {
     HTMLElement.prototype.getClientRects = function () {

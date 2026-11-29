@@ -15,26 +15,26 @@ const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 
 describe("host bar colors", () => {
     test("Bloom tokens fall back through host and app color variables", () => {
-        const baseCss = read("src/components/base.css");
+        const baseCss = read("sites/chatgpt/components/base.css");
         expect(baseCss).toContain("--color-text-tertiary");
         expect(baseCss).toContain("--app-color-text-foreground-tertiary");
         expect(baseCss).toContain("--app-color-background-button-secondary-hover");
     });
 
     test("action-bar stars rest on the host tertiary token", () => {
-        const styles = read("src/plugins/starChats/styles.css");
+        const styles = read("sites/chatgpt/plugins/starChats/styles.css");
         expect(styles).toContain("color: var(--bloom-fg-3)");
         expect(styles).toContain("#ff7a17");
     });
 
     test("the rail Bloom entry rests on the host tertiary token", () => {
-        const styles = read("src/plugins/_core/settings/styles.css");
+        const styles = read("sites/chatgpt/plugins/settings/styles.css");
         expect(styles).toContain(".bloom-entry-rail .bloom-entry-button");
         expect(styles).toContain("color: var(--bloom-fg-3)");
     });
 
     test("the always-visible rail entry uses the official icon-button hover plate", () => {
-        const styles = read("src/plugins/_core/settings/styles.css");
+        const styles = read("sites/chatgpt/plugins/settings/styles.css");
         expect(styles).toContain(".bloom-entry-rail:not(.bloom-entry-hover) .bloom-entry-button::before");
         expect(styles).toContain("border-radius: var(--radius-md, 0.5rem)");
         expect(styles).toContain("color: var(--color-text-emphasis, var(--bloom-fg))");
@@ -45,7 +45,7 @@ describe("host bar colors", () => {
     });
 
     test("header and action stars use the official icon-button hover plate", () => {
-        const styles = read("src/plugins/starChats/styles.css");
+        const styles = read("sites/chatgpt/plugins/starChats/styles.css");
         expect(styles).toContain("button.bloom-star-chats-star::before");
         expect(styles).toContain("button.bloom-star-chats-toggle::before");
         expect(styles).toContain("border-radius: var(--radius-md, 0.5rem)");

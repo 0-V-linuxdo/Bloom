@@ -6,7 +6,7 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import plugin from "../src/plugins/streamerMode";
+import plugin from "../sites/chatgpt/plugins/streamerMode";
 
 const css = () => (typeof plugin.styles === "function" ? plugin.styles() : plugin.styles);
 

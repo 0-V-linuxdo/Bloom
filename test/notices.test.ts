@@ -6,10 +6,10 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { closeNotice, hasNotice, showNotice } from "../src/api/Notices";
-import { isNewPlugin, pluginIssue, reconcileSettings, registerPlugins, setPluginIssue } from "../src/api/PluginManager";
-import { flushSettings, loadSettings, readSetting, STORAGE_KEY } from "../src/api/Settings";
-import type { Plugin } from "../src/utils/types";
+import { closeNotice, hasNotice, showNotice } from "../sites/chatgpt/api/Notices";
+import { isNewPlugin, pluginIssue, reconcileSettings, registerPlugins, setPluginIssue } from "../sites/chatgpt/api/PluginManager";
+import { flushSettings, loadSettings, readSetting, STORAGE_KEY } from "../sites/chatgpt/api/Settings";
+import type { Plugin } from "../sites/chatgpt/utils/types";
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const cards = () => [...document.querySelectorAll<HTMLElement>("[data-bloom-notice]")];

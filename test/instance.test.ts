@@ -6,8 +6,8 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { bindBloom, retireBloom, sweepBloomChrome } from "../src/utils/instance";
-import { pageWindow } from "../src/utils/misc";
+import { bindBloom, retireBloom, sweepBloomChrome } from "../sites/chatgpt/utils/instance";
+import { pageWindow } from "../sites/chatgpt/utils/misc";
 
 type Holder = { Bloom?: unknown; __bloomHost?: unknown };
 

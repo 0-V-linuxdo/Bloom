@@ -50,22 +50,29 @@
 
 ```bash
 bun install
-bun run build        # 生成 userscript/Bloom.user.js 及各更新副本
+bun run prepare:framework   # 只需一次：把钉死的 Userscript++ 放到 .build-deps/（见 build-dependencies.json）
+bun run build               # 生成 userscript/Bloom.user.js、各更新副本和 Bloom.app.user.js
 bun run tsc
 bun run lint
 bun run lint:styles
-bun test             # 新旧两套 ChatGPT 页面结构的单元测试
-bun run e2e          # 用 Chromium 跑本地模拟的 ChatGPT 页面
+bun test                    # 新旧两套 ChatGPT 页面结构的单元测试
+bun run e2e                 # 用 Chromium 跑本地模拟的 ChatGPT 页面
 ```
+
+`.build-deps/UserscriptPP` 不存在时，`bun run build` 会自动准备框架。也可用 `USPP_DIR` 指向已经准备好的目录。框架源码不进 git。
 
 ## 结构
 
-- `src/api`：设置存储（`BloomSettings` 只存 `localStorage`）和插件管理器。
-- `src/host`：Bloom++ 对 chatgpt.com 的全部了解都集中在这里：新旧两套界面的选择器、路由、输入框、对话区、侧栏，以及唯一一处 `fetch` 旁路，只读页面自己的会话和回复流响应。`generation.ts` 把这些变成开始/结束事件，供图标、通知、排队、侧栏状态等插件共用。
-- `src/components`：小型 DOM 控件和图标，配色取自 ChatGPT 自己的 CSS 变量。
-- `src/plugins`：每个插件一个目录，和 Void++ 一样用 `definePlugin`、`definePluginSettings` 编写。
+Bloom++ 是建立在 [Userscript++](https://github.com/0-V-linuxdo/UserscriptPP) 上的站点脚本（集成方式与 [GG++](https://github.com/0-V-linuxdo/GGPP) 相同）。钉死的框架提交和归档哈希见 `build-dependencies.json` 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-脚本在 `document-start` 运行，这样 `fetch` 旁路能看到页面的第一个会话请求。早期只往 `<head>` 加 `<style>`，等 ChatGPT 外壳挂载并空闲后才动 `<body>`。
+- `sites/chatgpt/`：网页站点适配、插件、设置迁移，以及共用的 API / 组件 / 工具。chatgpt.com 的宿主代码在 `web-host/`；官方 ChatGPT.app 下 `#host/*` 会切到 `app-host/`。
+- `sites/chatgpt-app/`：第二个入口，产出用于 loopback CDP 注入的 `userscript/Bloom.app.user.js`（`@match app://*/*`）。
+- `sites/chatgpt/api`：设置存储和插件管理器。已有的 `BloomSettings`（`localStorage`）会一次性导入 Userscript++ 存储（`UserscriptPP:bloom:settings` 和 v2 的按插件键），并继续回写，所以旧键仍然有效。
+- `sites/chatgpt/web-host`：Bloom++ 对 chatgpt.com 的全部了解都集中在这里：新旧两套界面的选择器、路由、输入框、对话区、侧栏，以及只读地观察页面自己的会话和回复流响应（Userscript++ 的网络旁路；测试里仍是 Bloom 自己的 `fetch` 旁路）。`generation.ts` 把这些变成开始/结束事件，供图标、通知、排队、侧栏状态等插件共用。
+- `sites/chatgpt/components`：小型 DOM 控件和图标，配色取自 ChatGPT 自己的 CSS 变量。
+- `sites/chatgpt/plugins`：每个插件一个目录，和 Void++ 一样用 `definePlugin`、`definePluginSettings` 编写，再注册到 Userscript++ 插件接口。
+
+脚本在 `document-start` 运行，这样网络旁路能看到页面的第一个会话请求。样式走 `document.adoptedStyleSheets`。等 ChatGPT 完成 hydration（站点 `ready` / `StartAt.HostReady`）后才往 `<body>` 插入节点。
 
 ## 许可
 

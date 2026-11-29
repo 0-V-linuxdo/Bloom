@@ -9,16 +9,34 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "forceConsistentCasingInFileNames": true,
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["bun"],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "bun"
+    ],
     "paths": {
-      "@api/*": ["./src/api/*"],
-      "@components": ["./src/components/index.ts"],
-      "@components/*": ["./src/components/*"],
-      "@host/*": ["./src/host/*"],
-      "@plugins/*": ["./src/plugins/*"],
-      "@utils/*": ["./src/utils/*"]
+      "#api/*": [
+        "./sites/chatgpt/api/*"
+      ],
+      "#components/*": [
+        "./sites/chatgpt/components/*"
+      ],
+      "#host/*": [
+        "./sites/chatgpt/host/*"
+      ],
+      "#plugins/*": [
+        "./sites/chatgpt/plugins/*"
+      ],
+      "#utils/*": [
+        "./sites/chatgpt/utils/*"
+      ]
     }
   },
-  "include": ["src", "test"]
+  "include": [
+    "sites",
+    "test"
+  ]
 }

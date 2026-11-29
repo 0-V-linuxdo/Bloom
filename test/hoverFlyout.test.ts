@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { distToRect, facingCorners, hoverIntent, pointInTriangle } from "../src/utils/hoverFlyout";
+import { distToRect, facingCorners, hoverIntent, pointInTriangle } from "../sites/chatgpt/utils/hoverFlyout";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel: string) => readFileSync(join(root, rel), "utf8");
@@ -100,21 +100,21 @@ describe("hoverIntent", () => {
 
 describe("flyout CSS bridges", () => {
     test("BetterNavigator keeps the outline open across the rail gap", () => {
-        const styles = read("src/plugins/betterNavigator/styles.css");
+        const styles = read("sites/chatgpt/plugins/betterNavigator/styles.css");
         expect(styles).toContain(".bloom-nav-bridge");
         expect(styles).toContain(".bloom-nav-root:is(:hover, .bloom-nav-open) .bloom-nav-toc");
         expect(styles).not.toContain(".bloom-nav-root:hover .bloom-nav-toc {");
     });
 
     test("StarChats stretches a bridge from the header star to the list", () => {
-        const styles = read("src/plugins/starChats/styles.css");
+        const styles = read("sites/chatgpt/plugins/starChats/styles.css");
         expect(styles).toContain(".bloom-star-chats-bridge");
         expect(styles).toContain("[data-place=\"below\"]");
         expect(styles).toContain("color: var(--bloom-fg-3)");
     });
 
     test("the settings hover entry takes the pointer while it is showing", () => {
-        const styles = read("src/plugins/_core/settings/styles.css");
+        const styles = read("sites/chatgpt/plugins/settings/styles.css");
         expect(styles).toContain(".bloom-entry-hover:is(:hover, :has(~ :hover))");
         expect(styles).toContain("pointer-events: auto");
         expect(styles).toContain(".bloom-entry-hover .bloom-entry-button::after");

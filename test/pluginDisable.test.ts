@@ -6,11 +6,11 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { registerPlugins, setPluginEnabled, startPhase } from "../src/api/PluginManager";
-import { flushSettings, STORAGE_KEY, writeSetting } from "../src/api/Settings";
-import StreamerMode from "../src/plugins/streamerMode";
-import WiderChat from "../src/plugins/widerChat";
-import { StartAt } from "../src/utils/types";
+import { registerPlugins, setPluginEnabled, startPhase } from "../sites/chatgpt/api/PluginManager";
+import { flushSettings, STORAGE_KEY, writeSetting } from "../sites/chatgpt/api/Settings";
+import StreamerMode from "../sites/chatgpt/plugins/streamerMode";
+import WiderChat from "../sites/chatgpt/plugins/widerChat";
+import { StartAt } from "../sites/chatgpt/utils/types";
 
 registerPlugins([StreamerMode, WiderChat]);
 

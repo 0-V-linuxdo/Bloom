@@ -6,16 +6,16 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { pluginIssue, registerPlugins } from "../src/api/PluginManager";
-import { caretLine, composerInput, readDraft, writeDraft } from "../src/app/host/composer";
-import { conversationTitle } from "../src/app/host/conversation";
-import { syncLandmarks } from "../src/app/host/landmarks";
-import { conversationData, HARVEST_GRACE_MS, HARVEST_SETTLE_MS } from "../src/app/host/network";
-import { ingest, parseNotification, protocol } from "../src/app/host/protocol";
-import { currentConversationId, isHomePath } from "../src/app/host/route";
-import { sidebarMounts } from "../src/app/host/sidebar";
-import { listTurns } from "../src/app/host/thread";
-import BetterQuotes from "../src/plugins/betterQuotes";
+import { pluginIssue, registerPlugins } from "../sites/chatgpt/api/PluginManager";
+import { caretLine, composerInput, readDraft, writeDraft } from "../sites/chatgpt/app-host/composer";
+import { conversationTitle } from "../sites/chatgpt/app-host/conversation";
+import { syncLandmarks } from "../sites/chatgpt/app-host/landmarks";
+import { conversationData, HARVEST_GRACE_MS, HARVEST_SETTLE_MS } from "../sites/chatgpt/app-host/network";
+import { ingest, parseNotification, protocol } from "../sites/chatgpt/app-host/protocol";
+import { currentConversationId, isHomePath } from "../sites/chatgpt/app-host/route";
+import { sidebarMounts } from "../sites/chatgpt/app-host/sidebar";
+import { listTurns } from "../sites/chatgpt/app-host/thread";
+import BetterQuotes from "../sites/chatgpt/plugins/betterQuotes";
 import { mount } from "./fixtures";
 
 const THREAD = "local:11111111-1111-4111-8111-111111111111";
