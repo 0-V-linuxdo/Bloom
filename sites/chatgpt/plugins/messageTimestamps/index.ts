@@ -12,6 +12,7 @@ import { currentConversationId } from "#host/route";
 import { Sel } from "#host/selectors";
 import { isRole, outerMessageUnits, searchUnitRole, unitMessageIds } from "#host/thread";
 import { frameScheduler, h, hostMutations, watchBody } from "#utils/dom";
+import { normalizeText } from "#utils/misc";
 import definePlugin, { OptionType } from "#utils/types";
 
 import styles from "./styles.css.js";
@@ -190,7 +191,7 @@ function unitRole(unit: HTMLElement) {
     return conversationData(currentConversationId())?.chain.find(message => message.id === id)?.role ?? null;
 }
 
-const ACTIVITY = '[class*="group/activity-header"]';
+const ACTIVITY = Sel.activityHeader;
 
 function boundedParent(node: HTMLElement) {
     const parent = node.parentElement;
@@ -198,6 +199,13 @@ function boundedParent(node: HTMLElement) {
     const turn = node.closest(Sel.turn);
     if (turn && parent !== turn && !turn.contains(parent)) return null;
     return parent;
+}
+
+function isWriterTail(unit: HTMLElement, role: Plan["role"], liveTurn: Element | undefined, liveAssistants: HTMLElement[]) {
+    if (role !== "assistant" || !liveTurn?.contains(unit) || liveAssistants.at(-1) !== unit) return false;
+    if (unit.matches(Sel.turnBusy) || !!unit.querySelector(Sel.turnBusy)) return true;
+    const body = unit.querySelector(`${Sel.assistantMarkdown}, ${Sel.markdown}`);
+    return !body || !normalizeText(body.textContent ?? "");
 }
 
 function activityHeader(unit: HTMLElement) {
@@ -231,7 +239,11 @@ function replyTop(header: HTMLElement) {
 function anchorFor(unit: HTMLElement, role: string | null) {
     if (role === "assistant") {
         const header = activityHeader(unit);
-        if (header) return replyTop(header);
+        if (header) {
+            const top = replyTop(header);
+            const shared = [...top.querySelectorAll(Sel.searchUnit)].some(other => other !== unit && !unit.contains(other) && !other.contains(unit));
+            if (!shared) return top;
+        }
     }
     return unit;
 }
@@ -250,14 +262,20 @@ function displayFor(time: number, absolute: boolean) {
     return display;
 }
 
-function stamp({ unit, role, target }: Plan, owner: boolean, liveTurn: Element | undefined) {
+function stamp({ unit, role, target }: Plan, owner: boolean, writer: boolean) {
     const ids = unitMessageIds(unit);
     if (!ids.length || !isHydrated(unit) || unit.querySelector("time:not([data-bloom])")) return;
     if (!owner) {
         directStamp(unit)?.remove();
         return;
     }
-    let time = timeFor(ids);
+    const known = timeFor(ids);
+    // Keep completed assistant units in a still-generating turn stamped. Official
+    // tool cards remount that turn; skipping every assistant in liveTurn left a
+    // visible gap until generation fell. Only the in-flight writer stays untouched
+    // until it has a stored time (2.0.119).
+    if (writer && !known) return;
+    let time = known;
     let absolute = false;
     if (!time && isLive()) {
         time = Date.now();
@@ -266,8 +284,7 @@ function stamp({ unit, role, target }: Plan, owner: boolean, liveTurn: Element |
         learn(id, time);
         absolute = true;
     } else if (time && liveIds.has(ids.at(-1) as string)) absolute = true;
-    if (role === "assistant" && liveTurn?.contains(unit)) return;
-    const existing = target.querySelector<HTMLTimeElement>('time[data-bloom="timestamp"]') ?? directStamp(unit);
+    const existing = target.querySelector<HTMLTimeElement>(':scope > time[data-bloom="timestamp"]') ?? directStamp(unit);
     if (!time || (settings.store.hideOwnMessages && role === "user")) {
         existing?.remove();
         return;
@@ -297,7 +314,10 @@ const render = frameScheduler(() => {
         return { unit, role, target: anchorFor(unit, role) };
     });
     const owners = new Map(plans.map(plan => [plan.target, plan.unit]));
-    for (const plan of plans) stamp(plan, owners.get(plan.target) === plan.unit, liveTurn);
+    const liveAssistants = liveTurn
+        ? plans.filter(plan => plan.role === "assistant" && liveTurn.contains(plan.unit)).map(plan => plan.unit)
+        : [];
+    for (const plan of plans) stamp(plan, owners.get(plan.target) === plan.unit, isWriterTail(plan.unit, plan.role, liveTurn, liveAssistants));
 });
 
 export default definePlugin({

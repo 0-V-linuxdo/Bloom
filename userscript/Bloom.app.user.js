@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bloom++ (ChatGPT app)
 // @namespace    https://github.com/0-V-linuxdo/Bloom
-// @version      2.1.1
+// @version      2.1.2
 // @description  Bloom++ host for the official ChatGPT macOS app. Injected over loopback CDP; not a web userscript.
 // @author       0-V-linuxdo & Bloom contributors
 // @homepageURL  https://github.com/0-V-linuxdo/Bloom
@@ -1714,7 +1714,7 @@ Public License instead of this License.  But first, please read
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "2.1.1" : "0.0.0";
+  var VERSION = true ? "2.1.2" : "0.0.0";
   var IS_DEV = true ? false : false;
   var BUILD_TYPE = IS_DEV ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -2427,7 +2427,7 @@ ${key}`;
     while (!isHostReady2() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, HYDRATION_POLL_MS2));
   }
 
-  var PACKAGE_VERSION = "2.1.1";
+  var PACKAGE_VERSION = "2.1.2";
   function isAppProtocol() {
     try {
       return typeof location !== "undefined" && location.protocol === "app:";
@@ -3627,17 +3627,17 @@ ${key}`;
   }
 
   var PLUGIN_UPDATED_AT = {
-    "BetterNavigator": 1795964484e3,
-    "BetterQuotes": 1795964484e3,
+    "BetterNavigator": 1796126094e3,
+    "BetterQuotes": 1796126094e3,
     "ChatStateFavicons": 1795964484e3,
     "Cleaner": 1795964484e3,
     "CompleteToast": 1795964484e3,
-    "ComposerOpacity": 1795964484e3,
+    "ComposerOpacity": 1796126094e3,
     "Continue": 1795964484e3,
     "CustomSidebarIdentity": 1795964484e3,
     "GreetingCustomizer": 1795964484e3,
-    "InputHistory": 1795964484e3,
-    "MessageTimestamps": 1795964484e3,
+    "InputHistory": 1796126094e3,
+    "MessageTimestamps": 1796126094e3,
     "NoDictation": 1795964484e3,
     "NoShareLink": 1795964484e3,
     "NoSidebarIdentity": 1795964484e3,
@@ -3646,14 +3646,14 @@ ${key}`;
     "RecentTopics": 1795964484e3,
     "ResponseNotification": 1795964484e3,
     "Settings": 1795964484e3,
-    "SidebarIdentityOpacity": 1795964484e3,
-    "SidebarOpacity": 1796117081062,
+    "SidebarIdentityOpacity": 1796126094e3,
+    "SidebarOpacity": 1796126094e3,
     "StarChats": 1795964484e3,
     "StreamerMode": 1795964484e3,
     "TemporaryChat": 1795964484e3,
     "Themes": 1795964484e3,
-    "UserQuotes": 1795964484e3,
-    "WiderChat": 1795964484e3
+    "UserQuotes": 1796126094e3,
+    "WiderChat": 1796126094e3
   };
 
   function hookDefinePlugin() {
@@ -8707,13 +8707,19 @@ ${styles_css_default3}`,
     const id = unitMessageIds3(unit).at(-1);
     return conversationData3(currentConversationId3())?.chain.find((message) => message.id === id)?.role ?? null;
   }
-  var ACTIVITY = '[class*="group/activity-header"]';
+  var ACTIVITY = Sel3.activityHeader;
   function boundedParent(node) {
     const parent = node.parentElement;
     if (!parent) return null;
     const turn = node.closest(Sel3.turn);
     if (turn && parent !== turn && !turn.contains(parent)) return null;
     return parent;
+  }
+  function isWriterTail(unit, role, liveTurn, liveAssistants) {
+    if (role !== "assistant" || !liveTurn?.contains(unit) || liveAssistants.at(-1) !== unit) return false;
+    if (unit.matches(Sel3.turnBusy) || !!unit.querySelector(Sel3.turnBusy)) return true;
+    const body = unit.querySelector(`${Sel3.assistantMarkdown}, ${Sel3.markdown}`);
+    return !body || !normalizeText(body.textContent ?? "");
   }
   function activityHeader(unit) {
     let node = unit;
@@ -8744,7 +8750,11 @@ ${styles_css_default3}`,
   function anchorFor(unit, role) {
     if (role === "assistant") {
       const header = activityHeader(unit);
-      if (header) return replyTop(header);
+      if (header) {
+        const top = replyTop(header);
+        const shared = [...top.querySelectorAll(Sel3.searchUnit)].some((other) => other !== unit && !unit.contains(other) && !other.contains(unit));
+        if (!shared) return top;
+      }
     }
     return unit;
   }
@@ -8760,14 +8770,16 @@ ${styles_css_default3}`,
     displays.set(key, display);
     return display;
   }
-  function stamp({ unit, role, target: target2 }, owner, liveTurn) {
+  function stamp({ unit, role, target: target2 }, owner, writer) {
     const ids = unitMessageIds3(unit);
     if (!ids.length || !isHydrated3(unit) || unit.querySelector("time:not([data-bloom])")) return;
     if (!owner) {
       directStamp(unit)?.remove();
       return;
     }
-    let time2 = timeFor(ids);
+    const known2 = timeFor(ids);
+    if (writer && !known2) return;
+    let time2 = known2;
     let absolute = false;
     if (!time2 && isLive2()) {
       time2 = Date.now();
@@ -8776,8 +8788,7 @@ ${styles_css_default3}`,
       learn(id, time2);
       absolute = true;
     } else if (time2 && liveIds.has(ids.at(-1))) absolute = true;
-    if (role === "assistant" && liveTurn?.contains(unit)) return;
-    const existing = target2.querySelector('time[data-bloom="timestamp"]') ?? directStamp(unit);
+    const existing = target2.querySelector(':scope > time[data-bloom="timestamp"]') ?? directStamp(unit);
     if (!time2 || settings9.store.hideOwnMessages && role === "user") {
       existing?.remove();
       return;
@@ -8806,7 +8817,8 @@ ${styles_css_default3}`,
       return { unit, role, target: anchorFor(unit, role) };
     });
     const owners = new Map(plans.map((plan) => [plan.target, plan.unit]));
-    for (const plan of plans) stamp(plan, owners.get(plan.target) === plan.unit, liveTurn);
+    const liveAssistants = liveTurn ? plans.filter((plan) => plan.role === "assistant" && liveTurn.contains(plan.unit)).map((plan) => plan.unit) : [];
+    for (const plan of plans) stamp(plan, owners.get(plan.target) === plan.unit, isWriterTail(plan.unit, plan.role, liveTurn, liveAssistants));
   });
   var messageTimestamps_default = definePlugin({
     name: "MessageTimestamps",
