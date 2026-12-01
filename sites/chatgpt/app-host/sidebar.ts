@@ -23,18 +23,25 @@ export { markIdentity, textLeaves };
 
 const rails = () => queryAll<HTMLElement>(Sel.rail).filter(isVisible);
 
-function profileButton(rail: HTMLElement) {
-    return queryVisible<HTMLElement>(Sel.profile, rail)
-        ?? [...rail.querySelectorAll<HTMLElement>(Sel.menuButton)].findLast(isVisible)
+function conversationPanels(): HTMLElement[] {
+    const panels = queryAll<HTMLElement>(Sel.conversationSidebar).filter(isVisible);
+    const sidebar = panels.find(el => el.id === "app-shell-sidebar");
+    if (sidebar) return [sidebar];
+    return panels[0] ? [panels[0]] : [];
+}
+
+function profileButton(root: HTMLElement) {
+    return queryVisible<HTMLElement>(Sel.profile, root)
+        ?? [...root.querySelectorAll<HTMLElement>(Sel.menuButton)].findLast(isVisible)
         ?? null;
 }
 
-function profileSlot(rail: HTMLElement, profile: HTMLElement) {
-    const slot = [...rail.children].find((el): el is HTMLElement => el instanceof HTMLElement && el !== profile && el.contains(profile));
+function profileSlot(root: HTMLElement, profile: HTMLElement) {
+    const slot = [...root.children].find((el): el is HTMLElement => el instanceof HTMLElement && el !== profile && el.contains(profile));
     return slot ?? profile;
 }
 
-export function sidebarMounts(): SidebarMount[] {
+function railMounts(): SidebarMount[] {
     return rails().flatMap(rail => {
         const profile = profileButton(rail);
         if (!profile) return [{ kind: "rail" as const, anchor: rail, insert: (node: HTMLElement) => rail.append(node) }];
@@ -53,7 +60,35 @@ export function sidebarMounts(): SidebarMount[] {
     });
 }
 
-export const profileChips = () => rails().map(profileButton).filter(button => button != null);
+function conversationMounts(): SidebarMount[] {
+    return conversationPanels().flatMap(panel => {
+        const profile = profileButton(panel);
+        if (!profile) return [];
+        const host = profileSlot(panel, profile);
+        return [{
+            kind: "expanded" as const,
+            anchor: host,
+            insert: (node: HTMLElement) => {
+                if (host.parentElement === panel) {
+                    if (node.parentElement !== panel || node.nextElementSibling !== host) host.before(node);
+                    return;
+                }
+                if (node.nextElementSibling !== host || node.parentElement !== host.parentElement) host.before(node);
+            },
+        }];
+    });
+}
+
+export function sidebarMounts(): SidebarMount[] {
+    const onRail = railMounts();
+    return onRail.length ? onRail : conversationMounts();
+}
+
+export const profileChips = () => {
+    const onRail = rails().map(profileButton).filter(button => button != null);
+    if (onRail.length) return onRail;
+    return conversationPanels().map(profileButton).filter(button => button != null);
+};
 
 function openedMenu(button: HTMLElement) {
     const id = button.getAttribute("aria-expanded") === "true" && button.getAttribute("aria-controls");

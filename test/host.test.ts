@@ -77,6 +77,26 @@ describe("new shell", () => {
         expect(outerMessageUnits().map(unitMessageIds)).toEqual([["u1"], ["a0", "a1"]]);
     });
 
+    test("lists official-shell units that only have history-message-id and inner markdown", () => {
+        mount(`<div data-app-action-timeline-scroll>
+            <div data-turn-key="history-content:turn:t1">
+                <div data-history-message-id="msg_u1" data-content-search-unit-key="t1:msg_u1">
+                    <div class="group/user-message">How tall is Everest?</div>
+                </div>
+                <div data-history-message-id="msg_a1" data-content-search-unit-key="t1:msg_a1">
+                    <div data-response-annotation-target="msg_a1">
+                        <p data-markdown-han-text="true" data-markdown-text-style="assistant-message">About 8,849 metres.</p>
+                    </div>
+                </div>
+            </div>
+        </div>`);
+        const turns = listTurns();
+        expect(turns.map(t => t.role)).toEqual(["user", "assistant"]);
+        expect(turns.map(t => t.messageIds[0])).toEqual(["msg_u1", "msg_a1"]);
+        expect(turnSummary(turns[0])).toBe("How tall is Everest?");
+        expect(turnSummary(turns[1])).toBe("About 8,849 metres.");
+    });
+
     test("finds sidebar links and project names", () => {
         mount(NEW_SHELL);
         expect(conversationLinks(CHAT_ID)).toHaveLength(1);

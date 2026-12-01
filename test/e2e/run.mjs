@@ -295,7 +295,7 @@ async function newShellSuite(browser) {
         return { ok: !transparent && padded && (tip.textContent || "").includes("Settings"), background: bg, padding: style.padding, text: tip.textContent };
     });
     check("card sliders tooltip has chrome", slidersChrome.ok, JSON.stringify(slidersChrome));
-    check("panel lists 25 plugins", await page.locator(".bloom-settings-card").count() === 25);
+    check("panel lists 26 plugins", await page.locator(".bloom-settings-card").count() === 26);
     await page.locator('[data-bloom="settings"] input[type=search]').fill("queue");
     check("panel search filters", await page.locator(".bloom-settings-card").count() === 1);
     await page.locator('[data-bloom="settings"] input[type=search]').fill("");
@@ -866,7 +866,12 @@ async function sidebarIdentityOpacitySuite(browser) {
         }), [".footer [data-bloom-csi-avatar]", ".footer .chip .truncate", '.footer [aria-label="Help"]', "[data-app-navigation-rail] [data-bloom-profile-avatar]", "[data-app-navigation-rail] .sr-only", '[data-app-navigation-rail] a[href="/"]']);
         const [avatar, name, help, railAvatar, railLabel, railTop] = await opacities();
         const faded = fadeAvatar ? 0.5 : 1;
-        check(`SidebarIdentityOpacity fades the account row${fadeAvatar ? " and the avatar" : " but not the custom avatar"}`, avatar === faded && name === 0.5 && help === 0.5 && railAvatar === faded && railLabel === 0.5 && railTop === 1, JSON.stringify({ avatar, name, help, railAvatar, railLabel, railTop }));
+        // SidebarOpacity (on by default) fades the mock rail (`body > [data-app-navigation-rail]`).
+        // The official rail chip is the identity slot, so those values compound to 0.25.
+        // The expanded sidebar lives under `body > .sidebar`, which this plugin does not target.
+        const railFaded = 0.25;
+        const railChrome = 0.5;
+        check(`SidebarIdentityOpacity fades the account row${fadeAvatar ? " and the avatar" : " but not the custom avatar"}`, avatar === faded && name === 0.5 && help === 0.5 && railAvatar === railFaded && railLabel === railFaded && railTop === railChrome, JSON.stringify({ avatar, name, help, railAvatar, railLabel, railTop }));
         await page.locator(".footer .relative").hover();
         check(`SidebarIdentityOpacity restores the account row on hover${fadeAvatar ? " with fadeAvatar" : ""}`, (await opacities()).slice(0, 3).every(value => value === 1));
         await context.close();

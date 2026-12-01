@@ -39,4 +39,21 @@ describe("UserQuotes", () => {
         expect([...sheet.cssRules].map(item => item.cssText).join("\n")).toContain("border-inline-start");
         expect(rule).toContain("quotes:none");
     });
+
+    test("styles user quotes on official conversation-role and user-message-bubble units", () => {
+        const rule = typeof UserQuotes.styles === "function" ? UserQuotes.styles() : "";
+        expect(rule).toContain('[data-conversation-role="user"] blockquote');
+        expect(rule).toContain("[data-user-message-bubble] blockquote");
+        const shell = document.createElement("div");
+        shell.innerHTML = [
+            '<div data-conversation-role="user"><blockquote id="role-quote">mine</blockquote></div>',
+            '<div data-user-message-bubble="true"><blockquote id="bubble-quote">also mine</blockquote></div>',
+            '<div data-conversation-role="assistant"><blockquote id="assistant-quote">theirs</blockquote></div>',
+        ].join("");
+        document.body.append(shell);
+        const clauses = rule.split("{")[0];
+        expect(document.getElementById("role-quote")!.matches(clauses)).toBe(true);
+        expect(document.getElementById("bubble-quote")!.matches(clauses)).toBe(true);
+        expect(document.getElementById("assistant-quote")!.matches(clauses)).toBe(false);
+    });
 });

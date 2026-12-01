@@ -9,12 +9,38 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { registerPlugins } from "../sites/chatgpt/api/PluginManager";
 import { readSetting, writeSetting } from "../sites/chatgpt/api/Settings";
 import Settings from "../sites/chatgpt/plugins/settings";
-import { LIVE_SHELL, mount, NEW_SHELL } from "./fixtures";
+import { CODEX_BOTH, LIVE_SHELL, mount, NEW_SHELL, WORK_SHELL } from "./fixtures";
 
 registerPlugins([Settings]);
 
 const entries = () => [...document.querySelectorAll<HTMLElement>('[data-bloom="entry"]')];
 const menuEntries = () => [...document.querySelectorAll('[data-bloom="menu-entry"]')];
+
+function show(el: HTMLElement) {
+    Object.defineProperty(el, "getClientRects", {
+        configurable: true,
+        value: () => ({ length: 1, 0: { width: 10, height: 10 }, item: () => ({ width: 10, height: 10 }) }),
+    });
+}
+
+function asAppHost() {
+    Object.assign(globalThis, { BLOOM_APP: true });
+    location.href = "app://-/index.html";
+}
+
+function reveal(selectors: string[]) {
+    for (const selector of selectors) {
+        for (const el of document.querySelectorAll<HTMLElement>(selector)) show(el);
+    }
+}
+
+function markHydrated(root: ParentNode = document) {
+    const stamp = (el: object) => {
+        (el as { __reactFiber$test?: true; }).__reactFiber$test = true;
+    };
+    if (root instanceof Element) stamp(root);
+    for (const el of root.querySelectorAll("*")) stamp(el);
+}
 
 function run(always: boolean, hover: boolean, menu = false) {
     if (always) writeSetting("Settings", "showSidebarEntry", true);
@@ -33,6 +59,7 @@ afterEach(() => {
     writeSetting("Settings", "showAccountMenuEntry");
     document.body.replaceChildren();
     Object.assign(globalThis, { BLOOM_APP: false });
+    if (location.protocol === "app:") location.href = "https://chatgpt.com/";
 });
 
 describe("sidebar settings entry", () => {
@@ -166,4 +193,36 @@ describe("sidebar settings entry", () => {
         expect(css).toContain("inset:auto");
         expect(css).toContain("[data-bloom=entry].bloom-entry-hover:not(:hover, :has(~ :hover))");
     });
+
+
+    test("work-mode conversation sidebar gets an expanded Bloom++ entry when the rail is absent", () => {
+        asAppHost();
+        mount(WORK_SHELL);
+        reveal(["#app-shell-sidebar", '[aria-label="Open profile menu"]']);
+        markHydrated();
+        run(true, false);
+        const nodes = entries();
+        expect(nodes).toHaveLength(1);
+        expect(nodes[0].classList.contains("bloom-entry-expanded")).toBe(true);
+        expect(nodes[0].classList.contains("bloom-entry-rail")).toBe(false);
+        expect(nodes[0].textContent).toContain("Bloom++");
+        expect(document.querySelector(".bloom-entry-rail")).toBeNull();
+        expect(nodes[0].nextElementSibling).toBe(document.querySelector(".profile-footer"));
+        expect(nodes[0].parentElement?.id).toBe("app-shell-sidebar");
+    });
+
+    test("codex keeps only the classic rail entry when the conversation sidebar is also present", () => {
+        asAppHost();
+        mount(CODEX_BOTH);
+        reveal(["[data-app-navigation-rail]", "#app-shell-sidebar", '[aria-label="Open profile menu"]']);
+        markHydrated();
+        run(true, false);
+        const nodes = entries();
+        expect(nodes).toHaveLength(1);
+        expect(nodes[0].classList.contains("bloom-entry-rail")).toBe(true);
+        expect(nodes[0].classList.contains("bloom-entry-expanded")).toBe(false);
+        expect(document.querySelector(".bloom-entry-expanded")).toBeNull();
+        expect(nodes[0].parentElement).toBe(document.querySelector("[data-app-navigation-rail]"));
+    });
+
 });

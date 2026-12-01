@@ -353,10 +353,9 @@ function viewBand(scroller: HTMLElement) {
 }
 
 function headTop(el: HTMLElement) {
-    const own = el.matches(".whitespace-pre-wrap, .markdown, .prose, [data-markdown-text-style]");
-    const body = own
-        ? el
-        : el.querySelector<HTMLElement>(".whitespace-pre-wrap") ?? el.querySelector<HTMLElement>(".markdown, .prose, [data-markdown-text-style]");
+    const bodySel = `${Sel.userBody}, ${Sel.markdown}, ${Sel.assistantMarkdown}`;
+    const own = el.matches(bodySel);
+    const body = own ? el : el.querySelector<HTMLElement>(bodySel);
     return (body ?? el).getBoundingClientRect().top;
 }
 

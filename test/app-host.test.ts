@@ -6,17 +6,19 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { pluginIssue, registerPlugins } from "../sites/chatgpt/api/PluginManager";
+import { destroyPlugins, isPluginStarted, pluginIssue, registerPlugins, setPluginEnabled, watchDisabledPlugins } from "../sites/chatgpt/api/PluginManager";
+import { writeSetting } from "../sites/chatgpt/api/Settings";
 import { caretLine, composerInput, readDraft, writeDraft } from "../sites/chatgpt/app-host/composer";
 import { conversationTitle } from "../sites/chatgpt/app-host/conversation";
 import { syncLandmarks } from "../sites/chatgpt/app-host/landmarks";
 import { conversationData, HARVEST_GRACE_MS, HARVEST_SETTLE_MS } from "../sites/chatgpt/app-host/network";
 import { ingest, parseNotification, protocol } from "../sites/chatgpt/app-host/protocol";
 import { currentConversationId, isHomePath } from "../sites/chatgpt/app-host/route";
-import { sidebarMounts } from "../sites/chatgpt/app-host/sidebar";
-import { listTurns } from "../sites/chatgpt/app-host/thread";
+import { profileChips, sidebarMounts } from "../sites/chatgpt/app-host/sidebar";
+import { listTurns, turnSummary } from "../sites/chatgpt/app-host/thread";
 import BetterQuotes from "../sites/chatgpt/plugins/betterQuotes";
-import { mount } from "./fixtures";
+import { bindApi } from "../sites/chatgpt/runtime";
+import { CODEX_BOTH, mount, WORK_SHELL } from "./fixtures";
 
 const THREAD = "local:11111111-1111-4111-8111-111111111111";
 
@@ -192,6 +194,61 @@ describe("app sidebar", () => {
         expect(profile?.parentElement === wrap).toBe(true);
         expect(wrap?.childElementCount).toBe(1);
     });
+
+    test("mounts an expanded entry above the profile on the conversation sidebar when the rail is absent", () => {
+        mount(WORK_SHELL);
+        const sidebar = document.querySelector<HTMLElement>("#app-shell-sidebar");
+        const profile = document.querySelector<HTMLElement>('[aria-label="Open profile menu"]');
+        expect(sidebar).toBeInstanceOf(HTMLElement);
+        expect(profile).toBeInstanceOf(HTMLElement);
+        show(sidebar!);
+        show(profile!);
+        const mounts = sidebarMounts();
+        expect(mounts).toHaveLength(1);
+        expect(mounts[0].kind).toBe("expanded");
+        const footer = document.querySelector(".profile-footer");
+        const node = document.createElement("div");
+        node.setAttribute("data-bloom", "entry");
+        mounts[0].insert(node);
+        expect(node.parentElement).toBe(sidebar);
+        expect(node.nextElementSibling).toBe(footer);
+        expect(footer?.contains(node)).toBe(false);
+        expect(profileChips()).toEqual([profile!]);
+    });
+
+    test("keeps only the rail mount when the conversation sidebar is also present", () => {
+        mount(CODEX_BOTH);
+        for (const rail of document.querySelectorAll<HTMLElement>("[data-app-navigation-rail]")) show(rail);
+        const sidebar = document.querySelector<HTMLElement>("#app-shell-sidebar");
+        const profile = document.querySelector<HTMLElement>('[aria-label="Open profile menu"]');
+        expect(sidebar).toBeInstanceOf(HTMLElement);
+        expect(profile).toBeInstanceOf(HTMLElement);
+        show(sidebar!);
+        show(profile!);
+        const mounts = sidebarMounts();
+        expect(mounts).toHaveLength(1);
+        expect(mounts[0].kind).toBe("rail");
+        const rail = document.querySelector<HTMLElement>("[data-app-navigation-rail]");
+        const slot = document.querySelector(".relative.shrink-0");
+        const node = document.createElement("div");
+        mounts[0].insert(node);
+        expect(node.parentElement).toBe(rail);
+        expect(node.nextElementSibling).toBe(slot);
+        expect(profileChips()).toEqual([profile!]);
+    });
+
+    test("does not invent a mount when the conversation sidebar is collapsed and the rail is absent", () => {
+        mount(WORK_SHELL);
+        const hide = (el: HTMLElement) => {
+            Object.defineProperty(el, "getClientRects", {
+                configurable: true,
+                value: () => ({ length: 0, item: () => null }),
+            });
+        };
+        for (const el of document.querySelectorAll<HTMLElement>("#app-shell-sidebar, aside.app-shell-left-panel, [aria-label='Open profile menu']")) hide(el);
+        expect(sidebarMounts()).toHaveLength(0);
+        expect(profileChips()).toHaveLength(0);
+    });
 });
 
 describe("app thread", () => {
@@ -229,6 +286,51 @@ describe("app thread", () => {
         const turns = listTurns();
         expect(turns.map(turn => turn.role)).toEqual(["user", "user", "user", "assistant"]);
         expect(turns.map(turn => turn.messageIds[0])).toEqual(["turn:t1", "turn:t1#1", "turn:t1#2", "msg_a1"]);
+    });
+
+    test("reads history-message-id, content-search-unit-key, and conversation-role on a shared virtualized turn", () => {
+        mount(`${APP_SHELL}<div data-app-action-timeline-scroll>
+            <div data-turn-key="history-content:turn:t1" data-virtualized-turn>
+                <div class="group/user-message" data-conversation-role="user" data-history-message-id="msg_u1" data-content-search-unit-key="t1:msg_u1">
+                    <div>当前进度?</div>
+                </div>
+                <div data-conversation-role="assistant" data-history-message-id="msg_a1" data-content-search-unit-key="t1:msg_a1" data-response-annotation-target="msg_a1">
+                    <p data-markdown-han-text="true" data-markdown-text-style="assistant-message">先看开关。</p>
+                </div>
+                <div data-conversation-role="assistant" data-history-message-id="msg_a2" data-content-search-unit-key="t1:msg_a2" data-response-annotation-target="msg_a2">
+                    <p data-markdown-han-text="true" data-markdown-text-style="assistant-message">开关还是关的。</p>
+                </div>
+            </div>
+        </div>`);
+        const turns = listTurns();
+        expect(turns.map(turn => turn.role)).toEqual(["user", "assistant", "assistant"]);
+        expect(turns.map(turn => turn.messageIds[0])).toEqual(["msg_u1", "msg_a1", "msg_a2"]);
+    });
+
+    test("infers roles from inner bubbles when official units have no role attribute", () => {
+        mount(`${APP_SHELL}<div data-app-action-timeline-scroll>
+            <div data-turn-key="history-content:turn:t1" data-virtualized-turn>
+                <div data-history-message-id="msg_u1" data-content-search-unit-key="t1:msg_u1">
+                    <div class="group/user-message" data-user-message-bubble="true">当前进度?</div>
+                </div>
+                <div data-history-message-id="msg_a1" data-content-search-unit-key="t1:msg_a1">
+                    <div data-response-annotation-target="msg_a1">
+                        <p data-markdown-han-text="true" data-markdown-text-style="assistant-message">先看开关。</p>
+                    </div>
+                </div>
+                <div data-history-message-id="msg_a2" data-content-search-unit-key="t1:msg_a2">
+                    <div data-response-annotation-target="msg_a2">
+                        <p data-markdown-han-text="true" data-markdown-text-style="assistant-message">开关还是关的。</p>
+                    </div>
+                </div>
+            </div>
+        </div>`);
+        const turns = listTurns();
+        expect(turns.map(turn => turn.role)).toEqual(["user", "assistant", "assistant"]);
+        expect(turns.map(turn => turn.messageIds[0])).toEqual(["msg_u1", "msg_a1", "msg_a2"]);
+        expect(turnSummary(turns[0]!)).toBe("当前进度?");
+        expect(turnSummary(turns[1]!)).toBe("先看开关。");
+        expect(turnSummary(turns[2]!)).toBe("开关还是关的。");
     });
 });
 
@@ -382,6 +484,12 @@ describe("app turn times", () => {
 });
 
 describe("app landmarks", () => {
+    afterEach(() => {
+        destroyPlugins();
+        bindApi({ plugins: {} });
+        document.body.replaceChildren();
+    });
+
     test("flags a missing turn only inside a conversation", () => {
         registerPlugins([BetterQuotes]);
         mount(APP_SHELL.replace(' data-app-action-sidebar-thread-selected="true"', ""));
@@ -390,5 +498,98 @@ describe("app landmarks", () => {
         mount(APP_SHELL);
         syncLandmarks();
         expect(pluginIssue("BetterQuotes")?.length).toBe(1);
+    });
+
+    test("resumes a Userscript++-started plugin after a landmark halt even if startPhase never ran", () => {
+        const uspp = { started: true };
+        bindApi({ plugins: { BetterQuotes: uspp } });
+        let running = 0;
+        const plugin = {
+            ...BetterQuotes,
+            start() { running += 1; },
+            stop() { running = 0; },
+        };
+        registerPlugins([plugin]);
+        running = 1;
+        mount(APP_SHELL);
+        syncLandmarks();
+        expect(uspp.started).toBe(false);
+        expect(isPluginStarted("BetterQuotes")).toBe(false);
+        expect(running).toBe(0);
+        expect(pluginIssue("BetterQuotes")?.length).toBeGreaterThan(0);
+
+        mount(`${APP_SHELL}<div data-app-action-timeline-scroll><div data-turn-key="t1" data-turn="user"><p>hi</p></div></div>`);
+        for (const el of document.querySelectorAll<HTMLElement>("[data-app-action-timeline-scroll], [data-turn-key]")) {
+            Object.defineProperty(el, "getClientRects", {
+                configurable: true,
+                value: () => ({ length: 1, 0: { width: 10, height: 10 }, item: () => ({ width: 10, height: 10 }) }),
+            });
+        }
+        syncLandmarks();
+        expect(uspp.started).toBe(true);
+        expect(isPluginStarted("BetterQuotes")).toBe(true);
+        expect(running).toBe(1);
+        expect(pluginIssue("BetterQuotes")).toBeUndefined();
+    });
+});
+
+
+describe("Userscript++ plugin lifecycle leftovers", () => {
+    afterEach(() => {
+        destroyPlugins();
+        bindApi({ plugins: {} });
+        document.body.replaceChildren();
+    });
+
+    test("enables a plugin when startPhase never ran", () => {
+        let running = 0;
+        const plugin = {
+            ...BetterQuotes,
+            name: "TempEnable",
+            enabledByDefault: false,
+            start() { running = 1; },
+            stop() { running = 0; },
+        };
+        registerPlugins([plugin]);
+        setPluginEnabled(plugin, true);
+        expect(isPluginStarted("TempEnable")).toBe(true);
+        expect(running).toBe(1);
+    });
+
+    test("applies settings changes when only the Userscript++ started flag is set", () => {
+        const uspp = { started: true };
+        bindApi({ plugins: { TempStyle: uspp } });
+        let seen = "";
+        const plugin = {
+            ...BetterQuotes,
+            name: "TempStyle",
+            start() {},
+            stop() {},
+            onSettingsChange(key: string) { seen = key; },
+        };
+        registerPlugins([plugin]);
+        writeSetting("TempStyle", "width", 80);
+        expect(seen).toBe("width");
+    });
+
+    test("sweep stops a Userscript++-started plugin that is already disabled", () => {
+        const uspp = { started: true };
+        bindApi({
+            plugins: { TempSweep: uspp },
+            isPluginEnabled: () => false,
+        });
+        let running = 1;
+        const plugin = {
+            ...BetterQuotes,
+            name: "TempSweep",
+            enabledByDefault: false,
+            start() { running = 1; },
+            stop() { running = 0; },
+        };
+        registerPlugins([plugin]);
+        watchDisabledPlugins();
+        expect(running).toBe(0);
+        expect(uspp.started).toBe(false);
+        expect(isPluginStarted("TempSweep")).toBe(false);
     });
 });

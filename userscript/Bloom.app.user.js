@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bloom++ (ChatGPT app)
 // @namespace    https://github.com/0-V-linuxdo/Bloom
-// @version      2.1.0
+// @version      2.1.1
 // @description  Bloom++ host for the official ChatGPT macOS app. Injected over loopback CDP; not a web userscript.
 // @author       0-V-linuxdo & Bloom contributors
 // @homepageURL  https://github.com/0-V-linuxdo/Bloom
@@ -1714,7 +1714,7 @@ Public License instead of this License.  But first, please read
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "2.1.0" : "0.0.0";
+  var VERSION = true ? "2.1.1" : "0.0.0";
   var IS_DEV = true ? false : false;
   var BUILD_TYPE = IS_DEV ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -2263,23 +2263,23 @@ ${key}`;
     return def.type === "component" /* COMPONENT */ ? void 0 : def.default;
   }
   function definePluginSettings(def) {
-    const settings23 = {
+    const settings24 = {
       def,
       pluginName: "",
       store: new Proxy({}, {
-        get: (_3, key) => readSetting(settings23.pluginName, key) ?? (def[key] && defaultValue(def[key])),
+        get: (_3, key) => readSetting(settings24.pluginName, key) ?? (def[key] && defaultValue(def[key])),
         set: (_3, key, value) => {
-          writeSetting(settings23.pluginName, key, value);
+          writeSetting(settings24.pluginName, key, value);
           return true;
         }
       }),
       reset() {
         for (const key of Object.keys(def)) {
-          if (def[key].type !== "custom" /* CUSTOM */ && readSetting(settings23.pluginName, key) !== void 0) writeSetting(settings23.pluginName, key);
+          if (def[key].type !== "custom" /* CUSTOM */ && readSetting(settings24.pluginName, key) !== void 0) writeSetting(settings24.pluginName, key);
         }
       }
     };
-    return settings23;
+    return settings24;
   }
   var listSetting = (key) => {
     const read2 = () => {
@@ -2351,12 +2351,13 @@ ${key}`;
   });
   var Sel = {
     rail: "[data-app-navigation-rail]",
-    sidebarScroll: "[data-app-action-sidebar-scroll]",
-    sidebars: "[data-app-action-sidebar-scroll], [data-app-navigation-rail]",
+    sidebarScroll: "[data-app-action-sidebar-scroll], [data-slate-sidebar-content]:not([inert])",
+    sidebars: "[data-app-action-sidebar-scroll], [data-slate-sidebar-content]:not([inert]), [data-app-navigation-rail]",
     menuButton: 'button[aria-haspopup="menu"]',
     oldSidebar: "[data-app-action-sidebar-scroll]",
     oldRail: "[data-app-navigation-rail]",
     oldProfile: 'button[aria-label="Open profile menu" i]',
+    conversationSidebar: "#app-shell-sidebar, aside.app-shell-left-panel",
     threadRow: "[data-app-action-sidebar-thread-row]",
     threadSelected: "[data-app-action-sidebar-thread-row][data-app-action-sidebar-thread-selected='true']",
     threadTitle: "[data-app-action-sidebar-thread-title]",
@@ -2369,29 +2370,30 @@ ${key}`;
     newTurn: "[data-turn-key]",
     oldTurn: "[data-turn-key]",
     turn: "[data-turn-key]",
-    messageUnit: "[data-chatgpt-search-message-ids]",
-    oldMessage: "[data-message-id]",
-    authorRole: "[data-message-author-role]",
-    userBubble: '[class~="group/user-message"]',
+    messageUnit: "[data-chatgpt-search-message-ids], [data-content-search-unit-key]",
+    oldMessage: "[data-message-id], [data-history-message-id]",
+    authorRole: "[data-message-author-role], [data-conversation-role]",
+    userBubble: '[class~="group/user-message"], [data-user-message-bubble]',
     assistantReply: "[data-response-annotation-target]",
     assistantSentTime: "[data-assistant-message-sent-time]",
     oldThread: "[data-app-action-timeline-scroll]",
     turnActions: '.turn-action-controls, [class*="turn-action-controls"]',
     readAloud: 'button:is([aria-label="Read aloud" i], [aria-label^="Read aloud" i], [aria-label="Stop reading" i], [aria-label^="Stop reading" i], [aria-label="朗读"], [aria-label^="朗读"], [aria-label="停止朗读"], [data-testid*="read-aloud" i])',
     generatedImage: '[class~="group/generated-image-preview"], img[alt="Generated image"]',
-    markdown: ".markdown, .prose",
-    searchUnit: "[data-chatgpt-search-unit-key]",
+    markdown: ".markdown, .prose, [data-markdown-han-text]",
+    userBody: '.whitespace-pre-wrap, [class~="group/user-message"], [data-user-message-bubble]',
+    searchUnit: "[data-chatgpt-search-unit-key], [data-content-search-unit-key]",
     assistantMarkdown: "[data-markdown-text-style='assistant-message']",
     activityHeader: '[class*="group/activity-header"]',
     recovery: ".text-chatgpt-recovery, [class*='recovery']",
     turnBusy: '[role="status"][aria-busy="true"], .result-streaming',
-    composer: "[data-chatgpt-composer], [data-composer-input]",
+    composer: "[data-chatgpt-composer], [data-composer-input], [data-codex-composer-root]",
     composerInput: '[data-composer-input] [contenteditable="true"].ProseMirror, [contenteditable="true"].ProseMirror',
     composerConversation: "[data-above-composer-conversation-id]",
-    oldComposerForm: "[data-chatgpt-composer]",
+    oldComposerForm: "[data-chatgpt-composer], [data-codex-composer-root]",
     sendButton: 'button[aria-label="Send" i], button[aria-label="Send prompt" i], button[aria-label="Send message" i]',
     stopButton: 'button[aria-label="Stop" i], button[aria-label^="Stop " i], button[aria-label="停止" i], button[aria-label^="停止"]',
-    composerFooter: "[data-chatgpt-composer]",
+    composerFooter: "[data-chatgpt-composer], [data-codex-composer-root]",
     modelTrigger: 'button[aria-label="Model selector" i], button[aria-label="Select ChatGPT model" i], [data-chatgpt-composer] button[aria-haspopup="menu"]',
     modelItem: '[role="menu"] [role="menuitemradio"], [role="menu"] [role="menuitem"]',
     effortSlider: '[role="menu"] [data-reasoning-slider]',
@@ -2425,7 +2427,7 @@ ${key}`;
     while (!isHostReady2() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, HYDRATION_POLL_MS2));
   }
 
-  var PACKAGE_VERSION = "2.1.0";
+  var PACKAGE_VERSION = "2.1.1";
   function isAppProtocol() {
     try {
       return typeof location !== "undefined" && location.protocol === "app:";
@@ -2481,7 +2483,7 @@ ${key}`;
   var adoptable = true;
   var safeId = (id) => id.replaceAll(/[^A-Za-z0-9_-]/g, "_");
   var stampRule = (id) => `:where(:root){--bloom-sheet-${safeId(id)}:1}`;
-  var withStamp = (id, css8) => `${stampRule(id)}${css8}`;
+  var withStamp = (id, css9) => `${stampRule(id)}${css9}`;
   var styleElementId = (id) => `bloom-style-${id}`;
   function sheetText(sheet) {
     try {
@@ -2512,18 +2514,18 @@ ${key}`;
     if (document.readyState === "loading" || style.parentNode === document.head) return;
     document.head.append(style);
   }
-  function registerElement(id, css8) {
+  function registerElement(id, css9) {
     let style = elements.get(id);
     if (!style) {
       style = document.createElement("style");
       style.id = styleElementId(id);
       elements.set(id, style);
     }
-    if (style.textContent !== css8) style.textContent = css8;
+    if (style.textContent !== css9) style.textContent = css9;
     mount(style);
   }
-  function registerStyle(id, css8) {
-    const marked = withStamp(id, css8);
+  function registerStyle(id, css9) {
+    const marked = withStamp(id, css9);
     if (adoptable) {
       try {
         let sheet = sheets.get(id);
@@ -2713,32 +2715,37 @@ ${key}`;
     if (U3 && typeof U3.isPluginEnabled === "function") return !!plugin.required || U3.isPluginEnabled(usppNameOf(plugin.name));
     return !!plugin.required || (readSetting(plugin.name, "enabled") ?? !!plugin.enabledByDefault);
   };
-  var isPluginStarted = (name) => {
-    const U3 = getU();
-    const plugin = U3?.plugins?.[usppNameOf(name)];
-    if (plugin) return !!plugin.started;
-    return started.has(name);
-  };
+  function usppPlugin(name) {
+    return getU()?.plugins?.[usppNameOf(name)];
+  }
+  function markStarted(name, value) {
+    if (value) started.add(name);
+    else started.delete(name);
+    const plugin = usppPlugin(name);
+    if (plugin && typeof plugin === "object") plugin.started = value;
+  }
+  var isPluginStarted = (name) => started.has(name) || !!usppPlugin(name)?.started;
   var styleId = (plugin) => `plugin-${plugin.name}`;
   function applyStyles(plugin) {
     if (!plugin.styles) return;
-    const css8 = typeof plugin.styles === "function" ? plugin.styles() : plugin.styles;
-    if (css8) registerStyle(styleId(plugin), css8);
+    const css9 = typeof plugin.styles === "function" ? plugin.styles() : plugin.styles;
+    if (css9) registerStyle(styleId(plugin), css9);
     else removeStyle(styleId(plugin));
   }
   function startPlugin(plugin) {
-    if (started.has(plugin.name)) return;
+    if (isPluginStarted(plugin.name)) return;
     try {
       applyStyles(plugin);
       plugin.start?.();
-      started.add(plugin.name);
+      markStarted(plugin.name, true);
     } catch (e3) {
+      markStarted(plugin.name, false);
       removeStyle(styleId(plugin));
       logger5.error(`Failed to start ${plugin.name}`, e3);
     }
   }
   function stopPlugin(plugin) {
-    started.delete(plugin.name);
+    markStarted(plugin.name, false);
     removeStyle(styleId(plugin));
     try {
       plugin.stop?.();
@@ -2747,9 +2754,10 @@ ${key}`;
     }
   }
   var phaseOf = (plugin) => plugin.startAt ?? "HostReady" /* HostReady */;
+  var phaseReady = (plugin) => !reached.size || reached.has(phaseOf(plugin));
   function applyEnabled(plugin) {
     if (isPluginEnabled(plugin)) {
-      if (reached.has(phaseOf(plugin))) startPlugin(plugin);
+      if (phaseReady(plugin)) startPlugin(plugin);
       return;
     }
     stopPlugin(plugin);
@@ -2758,7 +2766,9 @@ ${key}`;
     stopPlugin(plugin);
   }
   function runPlugin(plugin) {
-    if (isPluginEnabled(plugin) && reached.has(phaseOf(plugin))) startPlugin(plugin);
+    if (!isPluginEnabled(plugin)) return;
+    if (!phaseReady(plugin)) return;
+    startPlugin(plugin);
   }
   function setPluginEnabled(plugin, enabled) {
     const U3 = getU();
@@ -2769,7 +2779,7 @@ ${key}`;
   function sweepDisabled() {
     for (const plugin of plugins.values()) {
       if (plugin.required || isPluginEnabled(plugin)) continue;
-      if (started.has(plugin.name)) stopPlugin(plugin);
+      if (isPluginStarted(plugin.name)) stopPlugin(plugin);
       else removeStyle(styleId(plugin));
     }
   }
@@ -2798,7 +2808,7 @@ ${key}`;
       notifyState();
       return;
     }
-    if (!started.has(name)) return;
+    if (!isPluginStarted(name)) return;
     try {
       applyStyles(plugin);
       plugin.onSettingsChange?.(key);
@@ -3037,9 +3047,9 @@ ${key}`;
     quickCssEnabled: { type: "custom" /* CUSTOM */, default: true }
   });
   async function fetchCss(url) {
-    const css8 = new TextDecoder().decode(await download(url));
-    if (!css8.trim()) throw new Error("Theme file is empty.");
-    return css8;
+    const css9 = new TextDecoder().decode(await download(url));
+    if (!css9.trim()) throw new Error("Theme file is empty.");
+    return css9;
   }
   var updateTheme = (id, patch2) => {
     themeSettings.store.themes = themeSettings.store.themes.map((theme) => theme.id === id ? { ...theme, ...patch2 } : theme);
@@ -3050,21 +3060,21 @@ ${key}`;
   async function addOnlineTheme(url) {
     if (!THEME_URL.test(url)) throw new Error("Enter an https URL that ends in .css.");
     if (themeSettings.store.themes.some((theme) => theme.url === url)) throw new Error("This theme is already added.");
-    const css8 = await fetchCss(url);
-    const name = css8.match(META_NAME)?.[1]?.trim() || decodeURIComponent(new URL(url).pathname.split("/").pop() ?? url).replace(/\.css$/i, "").replaceAll(/[-_]/g, " ");
-    themeSettings.store.themes = [...themeSettings.store.themes, { id: uniqueId("theme"), name, url, css: css8, enabled: true }];
+    const css9 = await fetchCss(url);
+    const name = css9.match(META_NAME)?.[1]?.trim() || decodeURIComponent(new URL(url).pathname.split("/").pop() ?? url).replace(/\.css$/i, "").replaceAll(/[-_]/g, " ");
+    themeSettings.store.themes = [...themeSettings.store.themes, { id: uniqueId("theme"), name, url, css: css9, enabled: true }];
   }
-  function saveLocalTheme(id, name, css8) {
+  function saveLocalTheme(id, name, css9) {
     if (!name.trim()) throw new Error("Name is required.");
-    if (!css8.trim()) throw new Error("CSS is required.");
-    if (id) updateTheme(id, { name: name.trim(), css: css8 });
-    else themeSettings.store.themes = [...themeSettings.store.themes, { id: uniqueId("theme"), name: name.trim(), css: css8, enabled: true }];
+    if (!css9.trim()) throw new Error("CSS is required.");
+    if (id) updateTheme(id, { name: name.trim(), css: css9 });
+    else themeSettings.store.themes = [...themeSettings.store.themes, { id: uniqueId("theme"), name: name.trim(), css: css9, enabled: true }];
   }
   async function refreshOnline() {
     await Promise.all(themeSettings.store.themes.filter((theme) => theme.url && theme.enabled).map(async ({ id, url, name }) => {
       try {
-        const css8 = await fetchCss(url ?? "");
-        if (themeSettings.store.themes.find((theme) => theme.id === id)?.css !== css8) updateTheme(id, { css: css8 });
+        const css9 = await fetchCss(url ?? "");
+        if (themeSettings.store.themes.find((theme) => theme.id === id)?.css !== css9) updateTheme(id, { css: css9 });
       } catch (e3) {
         logger6.warn(`Failed to refresh theme "${name}"`, e3);
       }
@@ -3617,32 +3627,33 @@ ${key}`;
   }
 
   var PLUGIN_UPDATED_AT = {
-    "BetterNavigator": 1793589484e3,
-    "BetterQuotes": 1793365944e3,
-    "ChatStateFavicons": 1790623094e3,
-    "Cleaner": 1793267811e3,
-    "CompleteToast": 1793354069e3,
-    "ComposerOpacity": 1793344667e3,
-    "Continue": 1790939902e3,
-    "CustomSidebarIdentity": 1790658669e3,
-    "GreetingCustomizer": 1793586308e3,
-    "InputHistory": 1793365944e3,
-    "MessageTimestamps": 1793589756e3,
-    "NoDictation": 1793335268e3,
-    "NoShareLink": 1790658669e3,
-    "NoSidebarIdentity": 1790616549e3,
-    "NoSidebarNewChat": 1795877163e3,
-    "PromptQueue": 1793365944e3,
-    "RecentTopics": 1793365944e3,
-    "ResponseNotification": 1793354069e3,
-    "Settings": 1795876174e3,
-    "SidebarIdentityOpacity": 1790682605e3,
-    "StarChats": 179589159e4,
-    "StreamerMode": 1795879567e3,
-    "TemporaryChat": 1792014624e3,
-    "Themes": 1793354069e3,
-    "UserQuotes": 1793345744e3,
-    "WiderChat": 179333264e4
+    "BetterNavigator": 1795964484e3,
+    "BetterQuotes": 1795964484e3,
+    "ChatStateFavicons": 1795964484e3,
+    "Cleaner": 1795964484e3,
+    "CompleteToast": 1795964484e3,
+    "ComposerOpacity": 1795964484e3,
+    "Continue": 1795964484e3,
+    "CustomSidebarIdentity": 1795964484e3,
+    "GreetingCustomizer": 1795964484e3,
+    "InputHistory": 1795964484e3,
+    "MessageTimestamps": 1795964484e3,
+    "NoDictation": 1795964484e3,
+    "NoShareLink": 1795964484e3,
+    "NoSidebarIdentity": 1795964484e3,
+    "NoSidebarNewChat": 1795964484e3,
+    "PromptQueue": 1795964484e3,
+    "RecentTopics": 1795964484e3,
+    "ResponseNotification": 1795964484e3,
+    "Settings": 1795964484e3,
+    "SidebarIdentityOpacity": 1795964484e3,
+    "SidebarOpacity": 1796117081062,
+    "StarChats": 1795964484e3,
+    "StreamerMode": 1795964484e3,
+    "TemporaryChat": 1795964484e3,
+    "Themes": 1795964484e3,
+    "UserQuotes": 1795964484e3,
+    "WiderChat": 1795964484e3
   };
 
   function hookDefinePlugin() {
@@ -3681,13 +3692,13 @@ ${key}`;
       const converted = convertSetting(U3, setting);
       if (converted) def[key] = converted;
     }
-    const settings23 = U3.definePluginSettings(def);
-    settings23.pluginName = usppNameOf(plugin.name);
-    return settings23;
+    const settings24 = U3.definePluginSettings(def);
+    settings24.pluginName = usppNameOf(plugin.name);
+    return settings24;
   }
   function applyPluginStyle(U3, plugin, styleId2) {
-    const css8 = typeof plugin.styles === "function" ? plugin.styles() : plugin.styles;
-    if (css8) U3.registerStyle?.(styleId2, css8);
+    const css9 = typeof plugin.styles === "function" ? plugin.styles() : plugin.styles;
+    if (css9) U3.registerStyle?.(styleId2, css9);
     else U3.unregisterStyle?.(styleId2);
   }
   function adaptBloomPlugin(U3, plugin) {
@@ -4267,13 +4278,15 @@ ${key}`;
     Sel: () => Sel2
   });
   var Sel2 = {
-    sidebarScroll: "[data-app-action-sidebar-scroll]",
+    sidebarScroll: "[data-app-action-sidebar-scroll], [data-slate-sidebar-content]:not([inert])",
     rail: "[data-app-navigation-rail]",
     menuButton: 'button[aria-haspopup="menu"]',
     oldSidebar: "#stage-slideover-sidebar",
     oldRail: "#stage-sidebar-tiny-bar",
     oldProfile: '[data-testid="accounts-profile-button"]',
-    sidebars: "[data-app-action-sidebar-scroll], [data-app-navigation-rail], #stage-slideover-sidebar, #stage-sidebar-tiny-bar, nav",
+    conversationSidebar: "#app-shell-sidebar, aside.app-shell-left-panel",
+    profile: 'button[aria-label="Open profile menu" i]',
+    sidebars: "[data-app-action-sidebar-scroll], [data-slate-sidebar-content]:not([inert]), [data-app-navigation-rail], #stage-slideover-sidebar, #stage-sidebar-tiny-bar, nav",
     conversationLink: 'a[href*="/c/"]',
     sidebarConversationRow: "[data-sidebar-chatgpt-conversation-key]",
     sidebarIndicator: "[data-sidebar-indicator]",
@@ -4282,15 +4295,18 @@ ${key}`;
     newTurn: "[data-turn-key]",
     oldTurn: 'section[data-testid^="conversation-turn-"], article[data-testid^="conversation-turn-"]',
     turn: '[data-turn-key], section[data-testid^="conversation-turn-"], article[data-testid^="conversation-turn-"]',
-    messageUnit: "[data-chatgpt-search-message-ids]",
-    oldMessage: "[data-message-id]",
-    authorRole: "[data-message-author-role]",
+    messageUnit: "[data-chatgpt-search-message-ids], [data-content-search-unit-key]",
+    oldMessage: "[data-message-id], [data-history-message-id]",
+    authorRole: "[data-message-author-role], [data-conversation-role]",
+    userBubble: '[class~="group/user-message"], [data-user-message-bubble]',
+    assistantReply: "[data-response-annotation-target]",
     oldThread: "#thread",
     turnActions: '.turn-action-controls, [data-testid="copy-turn-action-button"], [data-testid="good-response-turn-action-button"]',
     readAloud: 'button:is([aria-label="Read aloud" i], [aria-label^="Read aloud" i], [aria-label="Stop reading" i], [aria-label^="Stop reading" i], [aria-label="朗读"], [aria-label^="朗读"], [aria-label="停止朗读"], [data-testid*="read-aloud" i])',
     generatedImage: '[class~="group/generated-image-preview"], img[alt="Generated image"]',
-    markdown: ".markdown, .prose",
-    searchUnit: "[data-chatgpt-search-unit-key]",
+    markdown: ".markdown, .prose, [data-markdown-han-text]",
+    userBody: '.whitespace-pre-wrap, [class~="group/user-message"], [data-user-message-bubble]',
+    searchUnit: "[data-chatgpt-search-unit-key], [data-content-search-unit-key]",
     assistantMarkdown: "[data-markdown-text-style='assistant-message']",
     activityHeader: '[class*="group/activity-header"]',
     recovery: ".text-chatgpt-recovery",
@@ -4709,7 +4725,7 @@ ${key}`;
     turnSummary: () => turnSummary,
     unitMessageIds: () => unitMessageIds
   });
-  var ROLE_ATTRS = ["data-turn", "data-message-author-role"];
+  var ROLE_ATTRS = ["data-turn", "data-message-author-role", "data-conversation-role"];
   var UNIT_ROLE = /:(user|assistant)$/;
   var MESSAGE_UNIT = `${Sel2.messageUnit}, ${Sel2.oldMessage}`;
   var isRole = (value) => value === "user" || value === "assistant";
@@ -4726,9 +4742,24 @@ ${key}`;
     }
     return document.scrollingElement;
   }
-  var searchUnitRole = (unit) => unit.getAttribute("data-chatgpt-search-unit-key")?.match(UNIT_ROLE)?.[1] ?? null;
+  var searchUnitRole = (unit) => {
+    const fromKey = (unit.getAttribute("data-chatgpt-search-unit-key") ?? unit.getAttribute("data-content-search-unit-key"))?.match(UNIT_ROLE)?.[1];
+    if (isRole(fromKey)) return fromKey;
+    const fromAttr = unit.getAttribute("data-conversation-role") ?? unit.getAttribute("data-message-author-role") ?? unit.closest("[data-conversation-role], [data-message-author-role]")?.getAttribute("data-conversation-role") ?? unit.closest("[data-conversation-role], [data-message-author-role]")?.getAttribute("data-message-author-role");
+    if (isRole(fromAttr)) return fromAttr;
+    const hasUser = unit.matches(Sel2.userBubble) || !!unit.querySelector(Sel2.userBubble);
+    const hasAssistant = unit.matches(Sel2.assistantReply) || unit.matches(Sel2.assistantMarkdown) || !!unit.querySelector(`${Sel2.assistantReply}, ${Sel2.assistantMarkdown}`);
+    if (hasUser && !hasAssistant) return "user";
+    if (hasAssistant && !hasUser) return "assistant";
+    return null;
+  };
   var roleUnits = (root4) => [...root4.querySelectorAll(Sel2.searchUnit)].filter((unit) => searchUnitRole(unit) && !unit.parentElement?.closest(Sel2.searchUnit));
-  var ownMessageIds = (el) => (el.getAttribute("data-chatgpt-search-message-ids") ?? el.getAttribute("data-message-id"))?.split(/\s+/).filter(Boolean) ?? [];
+  var ownMessageIds = (el) => {
+    const raw2 = el.getAttribute("data-chatgpt-search-message-ids") ?? el.getAttribute("data-message-id") ?? el.getAttribute("data-history-message-id") ?? el.getAttribute("data-response-annotation-target") ?? el.getAttribute("data-response-update-item");
+    if (raw2) return raw2.split(/\s+/).filter(Boolean);
+    const fromUnit = el.getAttribute("data-content-search-unit-key")?.split(":").at(-1);
+    return fromUnit ? [fromUnit] : [];
+  };
   function unitMessageIds(unit) {
     const own = ownMessageIds(unit);
     return own.length ? own : [...new Set([...unit.querySelectorAll(MESSAGE_UNIT)].flatMap(ownMessageIds))];
@@ -4810,7 +4841,7 @@ ${key}`;
       const titles = groupTitles(scope);
       if (titles.length) return titles.join(" · ");
     }
-    const body = turn.el.querySelector(turn.role === "assistant" ? Sel2.markdown : ".whitespace-pre-wrap") ?? turn.el;
+    const body = turn.el.querySelector(turn.role === "assistant" ? `${Sel2.markdown}, ${Sel2.assistantMarkdown}` : Sel2.userBody) ?? turn.el;
     const extras = [...body.querySelectorAll(NOT_CONTENT)].map((el) => normalizeText(el.textContent ?? "")).filter(Boolean);
     const text = extras.reduce((rest, extra) => rest.replace(extra, "\n"), body.innerText || body.textContent || "");
     const lines = text.split("\n").map(normalizeText).filter((line) => line && !SKIP_LINE.test(line) && !STATUS_LINE.test(line));
@@ -5319,7 +5350,8 @@ ${key}`;
     PromptQueue: ["composer"],
     CustomSidebarIdentity: ["sidebar"],
     NoSidebarIdentity: ["sidebar"],
-    SidebarIdentityOpacity: ["sidebar"]
+    SidebarIdentityOpacity: ["sidebar"],
+    SidebarOpacity: ["sidebar"]
   };
   var missingSince = /* @__PURE__ */ new Map();
   var broken = /* @__PURE__ */ new Set();
@@ -5544,14 +5576,20 @@ ${key}`;
   }
 
   var rails = () => queryAll(Sel.rail).filter(isVisible);
-  function profileButton(rail) {
-    return queryVisible(Sel.profile, rail) ?? [...rail.querySelectorAll(Sel.menuButton)].findLast(isVisible) ?? null;
+  function conversationPanels() {
+    const panels = queryAll(Sel.conversationSidebar).filter(isVisible);
+    const sidebar = panels.find((el) => el.id === "app-shell-sidebar");
+    if (sidebar) return [sidebar];
+    return panels[0] ? [panels[0]] : [];
   }
-  function profileSlot(rail, profile) {
-    const slot = [...rail.children].find((el) => el instanceof HTMLElement && el !== profile && el.contains(profile));
+  function profileButton(root4) {
+    return queryVisible(Sel.profile, root4) ?? [...root4.querySelectorAll(Sel.menuButton)].findLast(isVisible) ?? null;
+  }
+  function profileSlot(root4, profile) {
+    const slot = [...root4.children].find((el) => el instanceof HTMLElement && el !== profile && el.contains(profile));
     return slot ?? profile;
   }
-  function sidebarMounts2() {
+  function railMounts() {
     return rails().flatMap((rail) => {
       const profile = profileButton(rail);
       if (!profile) return [{ kind: "rail", anchor: rail, insert: (node) => rail.append(node) }];
@@ -5569,7 +5607,33 @@ ${key}`;
       }];
     });
   }
-  var profileChips2 = () => rails().map(profileButton).filter((button2) => button2 != null);
+  function conversationMounts() {
+    return conversationPanels().flatMap((panel3) => {
+      const profile = profileButton(panel3);
+      if (!profile) return [];
+      const host2 = profileSlot(panel3, profile);
+      return [{
+        kind: "expanded",
+        anchor: host2,
+        insert: (node) => {
+          if (host2.parentElement === panel3) {
+            if (node.parentElement !== panel3 || node.nextElementSibling !== host2) host2.before(node);
+            return;
+          }
+          if (node.nextElementSibling !== host2 || node.parentElement !== host2.parentElement) host2.before(node);
+        }
+      }];
+    });
+  }
+  function sidebarMounts2() {
+    const onRail = railMounts();
+    return onRail.length ? onRail : conversationMounts();
+  }
+  var profileChips2 = () => {
+    const onRail = rails().map(profileButton).filter((button2) => button2 != null);
+    if (onRail.length) return onRail;
+    return conversationPanels().map(profileButton).filter((button2) => button2 != null);
+  };
   function openedMenu2(button2) {
     const id = button2.getAttribute("aria-expanded") === "true" && button2.getAttribute("aria-controls");
     const menu = id ? document.getElementById(id) : null;
@@ -5606,7 +5670,7 @@ ${key}`;
     turnSummary: () => turnSummary2,
     unitMessageIds: () => unitMessageIds2
   });
-  var ROLE_ATTRS2 = ["data-turn", "data-message-author-role"];
+  var ROLE_ATTRS2 = ["data-turn", "data-message-author-role", "data-conversation-role"];
   var UNIT_ROLE2 = /:(user|assistant)$/;
   var MESSAGE_UNIT2 = `${Sel.messageUnit}, ${Sel.oldMessage}`;
   var isRole2 = (value) => value === "user" || value === "assistant";
@@ -5624,10 +5688,14 @@ ${key}`;
     return document.scrollingElement;
   }
   var searchUnitRole2 = (unit) => {
-    const fromKey = unit.getAttribute("data-chatgpt-search-unit-key")?.match(UNIT_ROLE2)?.[1];
+    const fromKey = (unit.getAttribute("data-chatgpt-search-unit-key") ?? unit.getAttribute("data-content-search-unit-key"))?.match(UNIT_ROLE2)?.[1];
     if (isRole2(fromKey)) return fromKey;
-    if (unit.matches(Sel.userBubble)) return "user";
-    if (unit.matches(Sel.assistantReply) || unit.matches(Sel.assistantMarkdown)) return "assistant";
+    const fromAttr = unit.getAttribute("data-conversation-role") ?? unit.getAttribute("data-message-author-role") ?? unit.closest("[data-conversation-role], [data-message-author-role]")?.getAttribute("data-conversation-role") ?? unit.closest("[data-conversation-role], [data-message-author-role]")?.getAttribute("data-message-author-role");
+    if (isRole2(fromAttr)) return fromAttr;
+    const hasUser = unit.matches(Sel.userBubble) || !!unit.querySelector(Sel.userBubble);
+    const hasAssistant = unit.matches(Sel.assistantReply) || unit.matches(Sel.assistantMarkdown) || !!unit.querySelector(`${Sel.assistantReply}, ${Sel.assistantMarkdown}`);
+    if (hasUser && !hasAssistant) return "user";
+    if (hasAssistant && !hasUser) return "assistant";
     return null;
   };
   var roleUnits2 = (root4) => {
@@ -5638,7 +5706,12 @@ ${key}`;
     ].filter((unit) => searchUnitRole2(unit) && !unit.parentElement?.closest(`${Sel.userBubble}, ${Sel.assistantReply}`));
     return bubbles;
   };
-  var ownMessageIds2 = (el) => (el.getAttribute("data-chatgpt-search-message-ids") ?? el.getAttribute("data-message-id") ?? el.getAttribute("data-response-annotation-target"))?.split(/\s+/).filter(Boolean) ?? [];
+  var ownMessageIds2 = (el) => {
+    const raw2 = el.getAttribute("data-chatgpt-search-message-ids") ?? el.getAttribute("data-message-id") ?? el.getAttribute("data-history-message-id") ?? el.getAttribute("data-response-annotation-target") ?? el.getAttribute("data-response-update-item");
+    if (raw2) return raw2.split(/\s+/).filter(Boolean);
+    const fromUnit = el.getAttribute("data-content-search-unit-key")?.split(":").at(-1);
+    return fromUnit ? [fromUnit] : [];
+  };
   function unitMessageIds2(unit) {
     const own = ownMessageIds2(unit);
     if (own.length) return own;
@@ -5728,7 +5801,7 @@ ${key}`;
       const titles = groupTitles2(scope);
       if (titles.length) return titles.join(" · ");
     }
-    const body = turn.el.querySelector(turn.role === "assistant" ? `${Sel.markdown}, ${Sel.assistantMarkdown}` : ".whitespace-pre-wrap") ?? turn.el;
+    const body = turn.el.querySelector(turn.role === "assistant" ? `${Sel.markdown}, ${Sel.assistantMarkdown}` : Sel.userBody) ?? turn.el;
     const extras = [...body.querySelectorAll(NOT_CONTENT2)].map((el) => normalizeText(el.textContent ?? "")).filter(Boolean);
     const text = extras.reduce((rest, extra) => rest.replace(extra, "\n"), body.innerText || body.textContent || "");
     const lines = text.split("\n").map(normalizeText).filter((line) => line && !SKIP_LINE2.test(line) && !STATUS_LINE2.test(line));
@@ -5959,11 +6032,16 @@ ${key}`;
   }
   function paneTurnIds(host2) {
     const ids = /* @__PURE__ */ new Set();
-    for (const el of host2.querySelectorAll("[data-turn-key], [data-response-annotation-target], [data-chatgpt-search-message-ids]")) {
+    for (const el of host2.querySelectorAll("[data-turn-key], [data-response-annotation-target], [data-response-update-item], [data-chatgpt-search-message-ids], [data-history-message-id], [data-content-search-unit-key]")) {
+      const unitKey = el.getAttribute("data-content-search-unit-key");
       for (const value of [
         el.getAttribute("data-turn-key"),
         el.getAttribute("data-response-annotation-target"),
-        ...(el.getAttribute("data-chatgpt-search-message-ids") ?? "").split(/\s+/)
+        el.getAttribute("data-response-update-item"),
+        el.getAttribute("data-history-message-id"),
+        el.getAttribute("data-message-id"),
+        ...(el.getAttribute("data-chatgpt-search-message-ids") ?? "").split(/\s+/),
+        unitKey?.split(":").at(-1)
       ]) {
         if (value) for (const alias of aliases(value)) ids.add(alias);
       }
@@ -6504,8 +6582,9 @@ ${key}`;
     return { top: box.top, bottom };
   }
   function headTop(el) {
-    const own = el.matches(".whitespace-pre-wrap, .markdown, .prose, [data-markdown-text-style]");
-    const body = own ? el : el.querySelector(".whitespace-pre-wrap") ?? el.querySelector(".markdown, .prose, [data-markdown-text-style]");
+    const bodySel = `${Sel3.userBody}, ${Sel3.markdown}, ${Sel3.assistantMarkdown}`;
+    const own = el.matches(bodySel);
+    const body = own ? el : el.querySelector(bodySel);
     return (body ?? el).getBoundingClientRect().top;
   }
   function mountedAt(index) {
@@ -6957,7 +7036,7 @@ ${key}`;
   function userUnit(el) {
     const unit = el.closest(Sel3.searchUnit) ?? el.closest(Sel3.oldMessage);
     if (!unit) return null;
-    const role = searchUnitRole3(unit) ?? unit.getAttribute("data-message-author-role");
+    const role = searchUnitRole3(unit) ?? unit.getAttribute("data-conversation-role") ?? unit.getAttribute("data-message-author-role");
     return role === "user" ? unit : null;
   }
   function clipOf(text) {
@@ -7298,7 +7377,7 @@ ${draft}`.trim());
     if (opacity >= 100) return "";
     if (isAppHost()) {
       const wash = `color-mix(in srgb, ${APP_FILL} ${opacity}%, transparent)`;
-      return `[class*="ComposerLayoutRoot"], [data-composer-layout], [data-chatgpt-composer]{--composer-layout-surface-background:${wash}!important;--composer-background-color:${wash}!important;--composer-layout-surface-backdrop-filter:blur(${blur}px)!important}`;
+      return `[class*="ComposerLayoutRoot"], [data-composer-layout], [data-chatgpt-composer], [data-codex-composer-root]{--composer-layout-surface-background:${wash}!important;--composer-background-color:${wash}!important;--composer-layout-surface-backdrop-filter:blur(${blur}px)!important}`;
     }
     const clear3 = "background-color:transparent!important;background-image:none!important;box-shadow:none!important";
     const paint = `background-color:color-mix(in srgb, ${FILL} ${opacity}%, transparent)!important;background-image:none!important;backdrop-filter:blur(${blur}px)!important;-webkit-backdrop-filter:blur(${blur}px)!important`;
@@ -8409,7 +8488,7 @@ ${styles_css_default3}`,
     return el instanceof HTMLElement ? el.closest(Sel3.composerInput) : null;
   }
   function composerPopupOpen() {
-    const root4 = composerInput3()?.closest("[data-chatgpt-composer], [data-composer-input], form");
+    const root4 = composerInput3()?.closest("[data-chatgpt-composer], [data-codex-composer-root], [data-composer-input], form");
     if (root4?.querySelector('[aria-expanded="true"]')) return true;
     for (const el of document.querySelectorAll('[role="listbox"], [role="menu"], [data-radix-popper-content-wrapper], [cmdk-root], [cmdk-list]')) {
       if (!(el instanceof HTMLElement) || el.closest("[data-bloom]")) continue;
@@ -8622,7 +8701,8 @@ ${styles_css_default3}`,
     return `${label} ${wall} → ${system}`;
   }
   function unitRole(unit) {
-    const value = searchUnitRole3(unit) ?? unit.getAttribute("data-message-author-role") ?? unit.closest(Sel3.turn)?.getAttribute("data-turn") ?? unit.querySelector(Sel3.authorRole)?.getAttribute("data-message-author-role");
+    const authored = unit.querySelector(Sel3.authorRole);
+    const value = searchUnitRole3(unit) ?? unit.getAttribute("data-conversation-role") ?? unit.getAttribute("data-message-author-role") ?? unit.closest(Sel3.turn)?.getAttribute("data-turn") ?? authored?.getAttribute("data-conversation-role") ?? authored?.getAttribute("data-message-author-role");
     if (isRole3(value)) return value;
     const id = unitMessageIds3(unit).at(-1);
     return conversationData3(currentConversationId3())?.chain.find((message) => message.id === id)?.role ?? null;
@@ -9566,18 +9646,102 @@ ${styles_css_default3}`,
     onSettingsChange
   });
 
-  var FOOTER = `:is(${Sel3.sidebarScroll}, :has(> ${Sel3.sidebarScroll})) + :has(${Sel3.menuButton})`;
-  var RAIL_ROW = `${Sel3.rail} > :has(${Sel3.menuButton})`;
-  var ROW = `:is(${FOOTER}, ${RAIL_ROW}, ${Sel3.oldProfile}):not(:hover)`;
-  var AVATAR2 = "[data-bloom-profile-avatar]";
-  var BESIDE_AVATAR = `:is(${ROW}, ${ROW} :has(${AVATAR2})) > :not(${AVATAR2}, :has(${AVATAR2}))`;
+  var APP_SHELL = "#app-shell-sidebar";
+  var LEFT_PANEL = "aside.app-shell-left-panel";
+  var OLD_SLIDEOVER = "#stage-slideover-sidebar";
+  var SCROLL = `:is(${Sel3.sidebarScroll})`;
+  var SIDEBAR_PANEL_PARTS = [
+    APP_SHELL,
+    `${LEFT_PANEL}:not(:has(${APP_SHELL}))`,
+    OLD_SLIDEOVER,
+    `#app > nav:has(> ${SCROLL})`,
+    `#app > ${Sel3.rail}`,
+    `body > nav:has(> ${SCROLL})`,
+    `body > ${Sel3.rail}`
+  ];
+  var SIDEBAR_PANEL = SIDEBAR_PANEL_PARTS.join(", ");
   var settings17 = definePluginSettings({
+    opacity: {
+      type: "slider" /* SLIDER */,
+      description: "Opacity of the left sidebar, including the icon rail and conversation list. It returns to full opacity on hover.",
+      min: 0,
+      max: 100,
+      default: 50,
+      unit: "%"
+    }
+  });
+  function css4() {
+    const { opacity } = settings17.store;
+    if (opacity >= 100) return "";
+    const fade = SIDEBAR_PANEL_PARTS.map((sel) => `${sel}:not(:hover)`).join(",");
+    return `${fade}{opacity:${opacity / 100}!important}`;
+  }
+  var sidebarOpacity_default = definePlugin({
+    name: "SidebarOpacity",
+    description: "Fade the left sidebar (icon rail and conversation list). It returns to full opacity on hover.",
+    authors: ["Bloom contributors"],
+    tags: ["ui"],
+    icon: "layout",
+    enabledByDefault: true,
+    startAt: "Init" /* Init */,
+    settings: settings17,
+    styles: css4
+  });
+
+  var PROFILE = `:is(${Sel3.profile}, ${Sel3.oldProfile}, [data-bloom-profile], button[aria-label="打开个人资料菜单"])`;
+  var ROW_ATTR = "data-bloom-identity-row";
+  var SLOT2 = `[${ROW_ATTR}="slot"]`;
+  var FOOTER = `[${ROW_ATTR}="footer"]`;
+  var AVATAR2 = "[data-bloom-profile-avatar]";
+  function markIdentityRows(root4 = document) {
+    const keep = /* @__PURE__ */ new Set();
+    for (const profile of root4.querySelectorAll(PROFILE)) {
+      const row2 = pickRow(profile);
+      if (!row2) continue;
+      const kind = rowKind(row2);
+      if (row2.getAttribute(ROW_ATTR) !== kind) row2.setAttribute(ROW_ATTR, kind);
+      keep.add(row2);
+    }
+    for (const stale of root4.querySelectorAll(`[${ROW_ATTR}]`)) {
+      if (!keep.has(stale)) stale.removeAttribute(ROW_ATTR);
+    }
+  }
+  function pickRow(profile) {
+    const rail = profile.closest(`:is(${Sel3.rail}, ${Sel3.oldRail})`);
+    if (rail) {
+      let el2 = profile.parentElement;
+      while (el2 && el2.parentElement !== rail) el2 = el2.parentElement;
+      return el2 ?? (profile instanceof HTMLElement ? profile : null);
+    }
+    let choice = profile instanceof HTMLElement ? profile : null;
+    let el = profile.parentElement;
+    while (el) {
+      if (isLarge(el)) break;
+      choice = el;
+      el = el.parentElement;
+    }
+    return choice;
+  }
+  function isLarge(el) {
+    if (el === document.body || el.id === "root" || el.id === "app") return true;
+    if (el.matches(`:is(${SIDEBAR_PANEL}, ${Sel3.rail}, ${Sel3.oldRail}, ${Sel3.conversationSidebar})`)) return true;
+    return !!(el.matches(`:is(${Sel3.sidebarScroll})`) || el.querySelector(`:is(${Sel3.sidebarScroll})`));
+  }
+  function rowKind(row2) {
+    return row2.parentElement?.matches(`:is(${Sel3.rail}, ${Sel3.oldRail})`) ? "slot" : "footer";
+  }
+  var settings18 = definePluginSettings({
     opacity: { type: "slider" /* SLIDER */, description: "Opacity of the account row in the bottom-left of the sidebar. It returns to full opacity on hover.", min: 0, max: 100, default: 50, unit: "%" },
     fadeAvatar: { type: "boolean" /* BOOLEAN */, description: "Fade the avatar too, including a custom one.", default: false }
   });
-  function css4() {
-    const { opacity, fadeAvatar } = settings17.store;
-    return opacity >= 100 ? "" : `${fadeAvatar ? ROW : BESIDE_AVATAR}{opacity:${opacity / 100}!important}`;
+  function css5() {
+    const { opacity, fadeAvatar } = settings18.store;
+    if (opacity >= 100) return "";
+    const fade = `opacity:${opacity / 100}!important`;
+    const slot = `${SLOT2}:not(:hover){${fade}}`;
+    if (fadeAvatar) return `${SLOT2}:not(:hover),${FOOTER}:not(:hover){${fade}}`;
+    const beside = `${FOOTER}:not(:hover) > :not(${AVATAR2}, :has(${AVATAR2})),${FOOTER}:not(:hover) :has(${AVATAR2}) > :not(${AVATAR2}, :has(${AVATAR2})){${fade}}`;
+    return `${slot}${beside}`;
   }
   var release3;
   var sidebarIdentityOpacity_default = definePlugin({
@@ -9588,13 +9752,19 @@ ${styles_css_default3}`,
     icon: "user",
     enabledByDefault: true,
     startAt: "Init" /* Init */,
-    settings: settings17,
-    styles: css4,
+    settings: settings18,
+    styles: css5,
     start() {
-      release3 = useIdentityMarks3();
+      const unmark2 = useIdentityMarks3();
+      const unwatch8 = watchBody(() => markIdentityRows());
+      release3 = () => {
+        unwatch8();
+        unmark2();
+      };
     },
     stop() {
       release3?.();
+      release3 = void 0;
     }
   });
 
@@ -9605,7 +9775,7 @@ ${styles_css_default3}`,
   var SNIPPET = 60;
   var FLASH_MS2 = 1200;
   var HOVER_OPEN_MS = 120;
-  var settings18 = definePluginSettings({
+  var settings19 = definePluginSettings({
     replaceReadAloud: {
       type: "boolean" /* BOOLEAN */,
       description: "Put the star where the reply's Read aloud button is, and hide that button.",
@@ -9625,7 +9795,7 @@ ${styles_css_default3}`,
   var outside;
   var intent;
   function messages() {
-    const value = settings18.store.messages;
+    const value = settings19.store.messages;
     if (!Array.isArray(value)) return [];
     return value.filter((item) => isRecord(item) && typeof item.conversationId === "string" && typeof item.messageId === "string" && (item.role === "user" || item.role === "assistant") && typeof item.snippet === "string" && typeof item.starredAt === "number");
   }
@@ -9645,7 +9815,7 @@ ${styles_css_default3}`,
   function toggleStar(item) {
     const current5 = messages();
     const on2 = current5.some((star) => sameConversation2(star.conversationId, item.conversationId) && star.messageId === item.messageId);
-    settings18.store.messages = on2 ? current5.filter((star) => !(sameConversation2(star.conversationId, item.conversationId) && star.messageId === item.messageId)) : [{ ...item, starredAt: Date.now() }, ...current5].slice(0, MAX2);
+    settings19.store.messages = on2 ? current5.filter((star) => !(sameConversation2(star.conversationId, item.conversationId) && star.messageId === item.messageId)) : [{ ...item, starredAt: Date.now() }, ...current5].slice(0, MAX2);
   }
   function messageIdOf(turn) {
     return turn.messageIds[0] || turn.el.closest("[data-turn-key]")?.getAttribute("data-turn-key")?.replace(/^history-content:/, "") || turn.el.getAttribute("data-turn-key")?.replace(/^history-content:/, "") || "";
@@ -9664,7 +9834,7 @@ ${styles_css_default3}`,
     return bars.filter((bar) => !bars.some((other) => other !== bar && other.contains(bar)));
   }
   function placeStar(button2, bar) {
-    const read2 = settings18.store.replaceReadAloud ? bar.querySelector(Sel3.readAloud) : null;
+    const read2 = settings19.store.replaceReadAloud ? bar.querySelector(Sel3.readAloud) : null;
     if (read2 && !read2.closest("[data-bloom]")) {
       if (button2.nextElementSibling !== read2) read2.before(button2);
       return;
@@ -9954,8 +10124,8 @@ ${styles_css_default3}`,
     tags: ["chat", "ui"],
     icon: "star",
     enabledByDefault: true,
-    settings: settings18,
-    styles: () => `${styles_css_default9}${settings18.store.replaceReadAloud ? hideRule([READ_HIDE]) : ""}`,
+    settings: settings19,
+    styles: () => `${styles_css_default9}${settings19.store.replaceReadAloud ? hideRule([READ_HIDE]) : ""}`,
     onSettingsChange(key) {
       if (key === "messages" || key === "replaceReadAloud") render6();
     },
@@ -10024,7 +10194,7 @@ ${styles_css_default3}`,
       headerTitle: { selectors: isAppHost() ? [`[data-thread-title]${SIDEBAR_TITLE}`, `[data-thread-title-trigger]${SIDEBAR_TITLE}`] : ["#page-header h1", '[data-testid="conversation-title"]', '[data-testid="thread-title"]', "header [data-conversation-title]"], hover: false }
     };
   }
-  var settings19 = definePluginSettings({
+  var settings20 = definePluginSettings({
     conversations: { type: "boolean" /* BOOLEAN */, description: "Blur conversation titles in the sidebar and the recent chats switcher.", default: true },
     projects: { type: "boolean" /* BOOLEAN */, description: "Blur project names.", default: true },
     accountAvatar: { type: "boolean" /* BOOLEAN */, description: "Blur the account avatar, including on the official Settings page.", default: true },
@@ -10047,9 +10217,9 @@ ${styles_css_default3}`,
     }
     return parts.join(",");
   }
-  function css5() {
+  function css6() {
     const GROUPS2 = groups();
-    return Object.entries(GROUPS2).filter(([key]) => settings19.store[key]).map(([, group]) => {
+    return Object.entries(GROUPS2).filter(([key]) => settings20.store[key]).map(([, group]) => {
       const list2 = group.selectors.join(",");
       if (!group.hover) return `:is(${list2}){${BLUR}}`;
       const row2 = "row" in group ? group.row : void 0;
@@ -10094,8 +10264,8 @@ ${styles_css_default3}`,
     tags: ["privacy", "ui"],
     icon: "eyeOff",
     startAt: "Init" /* Init */,
-    settings: settings19,
-    styles: css5,
+    settings: settings20,
+    styles: css6,
     start() {
       release4 = useIdentityMarks3();
       controller7 = new AbortController();
@@ -10117,21 +10287,25 @@ ${styles_css_default3}`,
 
   var SEL = [
     '[data-chatgpt-search-unit-key$=":user"] blockquote:not(.twitter-tweet)',
+    '[data-content-search-unit-key$=":user"] blockquote:not(.twitter-tweet)',
     '[data-message-author-role="user"] blockquote:not(.twitter-tweet)',
+    '[data-conversation-role="user"] blockquote:not(.twitter-tweet)',
     '[data-turn-key] [data-message-author-role="user"] blockquote:not(.twitter-tweet)',
-    '[class~="group/user-message"] blockquote:not(.twitter-tweet)'
+    '[data-turn-key] [data-conversation-role="user"] blockquote:not(.twitter-tweet)',
+    '[class~="group/user-message"] blockquote:not(.twitter-tweet)',
+    "[data-user-message-bubble] blockquote:not(.twitter-tweet)"
   ].join(",");
-  var settings20 = definePluginSettings({
+  var settings21 = definePluginSettings({
     italic: { type: "boolean" /* BOOLEAN */, description: "Render quoted lines in italic.", default: true },
     quotes: { type: "boolean" /* BOOLEAN */, description: "Wrap quoted lines in decorative quotation marks.", default: false }
   });
-  function css6() {
+  function css7() {
     const rules = [
       `${SEL}{margin:0!important;border-inline-start:0.25rem solid var(--bloom-fg-2)!important;padding-inline-start:0.75rem!important}`,
       `${SEL}>*{margin-block:0!important}`
     ];
-    if (!settings20.store.italic) rules.push(`${SEL}{font-style:inherit!important}`);
-    if (!settings20.store.quotes) {
+    if (!settings21.store.italic) rules.push(`${SEL}{font-style:inherit!important}`);
+    if (!settings21.store.quotes) {
       rules.push(`${SEL}{quotes:none!important}`);
       rules.push(`${SEL}::before,${SEL}::after,${SEL} p::before,${SEL} p::after{content:none!important}`);
     }
@@ -10145,20 +10319,20 @@ ${styles_css_default3}`,
     icon: "quote",
     enabledByDefault: true,
     startAt: "Init" /* Init */,
-    settings: settings20,
-    styles: css6
+    settings: settings21,
+    styles: css7
   });
 
   var VARIABLES = ["--thread-content-max-width", "--thread-content-width", "--user-chat-width", "--composer-container-max-width", "--thread-xl-max-width"];
   var SCOPES2 = ":root, [data-chatgpt-conversation-selection-target], #thread, #thread-bottom-container, [data-app-action-timeline-scroll]";
   var CAPPED = '[class*="thread-content-max-width"], :is([data-chatgpt-conversation-selection-target], #thread, #thread-bottom-container, form:has(textarea[name="prompt"])) :is([class*="max-w-[40rem]"], [class*="max-w-[48rem]"], [class*="max-w-3xl"], [class*="max-w-(--thread"])';
-  var settings21 = definePluginSettings({
+  var settings22 = definePluginSettings({
     width: { type: "slider" /* SLIDER */, description: "Maximum width of the thread and composer. ChatGPT uses about 40–48rem.", min: 40, max: 96, default: 64, unit: "rem" }
   });
-  function css7() {
-    const width = `${settings21.store.width}rem`;
+  function css8() {
+    const width = `${settings22.store.width}rem`;
     if (isAppHost()) {
-      return `:root,[data-app-action-timeline-scroll],[data-chatgpt-composer],[data-composer-input]{--thread-content-max-width:${width}!important;--composer-adjacent-max-width:${width}!important}`;
+      return `:root,[data-app-action-timeline-scroll],[data-chatgpt-composer],[data-codex-composer-root],[data-composer-input]{--thread-content-max-width:${width}!important;--composer-adjacent-max-width:${width}!important}`;
     }
     return `:is(${SCOPES2}){${VARIABLES.map((name) => `${name}:${width}!important`).join(";")}}:is(${CAPPED}){max-width:min(100%, ${width})!important}`;
   }
@@ -10170,8 +10344,8 @@ ${styles_css_default3}`,
     icon: "width",
     enabledByDefault: true,
     startAt: "Init" /* Init */,
-    settings: settings21,
-    styles: css7
+    settings: settings22,
+    styles: css8
   });
 
   // uspp:sites
@@ -10249,6 +10423,10 @@ ${styles_css_default3}`,
     return d3;
   }), ((U3) => {
     const d3 = typeof sidebarIdentityOpacity_default === "function" ? sidebarIdentityOpacity_default(U3) : sidebarIdentityOpacity_default;
+    d3.site = "chatgpt-app";
+    return d3;
+  }), ((U3) => {
+    const d3 = typeof sidebarOpacity_default === "function" ? sidebarOpacity_default(U3) : sidebarOpacity_default;
     d3.site = "chatgpt-app";
     return d3;
   }), ((U3) => {
@@ -12975,8 +13153,8 @@ ${orphaned.join("\n")}`);
           el.setAttribute("data-uspp-bloom-app-shadow", "");
           sr.prepend(el);
         }
-        const css8 = enabled.map(([, s3]) => s3.css).join("\n");
-        if (el.textContent !== css8) el.textContent = css8;
+        const css9 = enabled.map(([, s3]) => s3.css).join("\n");
+        if (el.textContent !== css9) el.textContent = css9;
       }
     }
   }
@@ -12985,12 +13163,12 @@ ${orphaned.join("\n")}`);
     syncShadows();
     return () => shadows.delete(sr);
   }
-  function registerStyle2(name, css8, enabled = true) {
+  function registerStyle2(name, css9, enabled = true) {
     const s3 = styles.get(name);
     if (s3) {
-      s3.css = css8;
+      s3.css = css9;
       if (enabled) s3.enabled = true;
-    } else styles.set(name, { css: css8, enabled, el: null });
+    } else styles.set(name, { css: css9, enabled, el: null });
     if (!useSheets() && container && !container.isConnected) {
       container = null;
       rebuild2();
@@ -16063,13 +16241,13 @@ ${orphaned.join("\n")}`);
   var BACKUP_FORMAT = "userscript-pp-settings";
   var clone2 = (v3) => parseStored(serialize(v3)) ?? JSON.parse(serialize(v3));
   function exportSettings({ includeSensitive = false } = {}) {
-    const settings23 = clone2(PlainSettings);
+    const settings24 = clone2(PlainSettings);
     if (!includeSensitive) {
-      for (const name of Object.keys(settings23.plugins || {})) {
-        for (const k4 of sensitiveKeys(name)) if (settings23.plugins[name] && k4 in settings23.plugins[name]) delete settings23.plugins[name][k4];
+      for (const name of Object.keys(settings24.plugins || {})) {
+        for (const k4 of sensitiveKeys(name)) if (settings24.plugins[name] && k4 in settings24.plugins[name]) delete settings24.plugins[name][k4];
       }
     }
-    return { format: BACKUP_FORMAT, version: VERSION, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), settings: settings23 };
+    return { format: BACKUP_FORMAT, version: VERSION, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), settings: settings24 };
   }
   async function exportSettingsWithData(opts = {}) {
     const out = exportSettings(opts);
@@ -16083,8 +16261,8 @@ ${orphaned.join("\n")}`);
     } catch {
       throw new Error("This file is not valid JSON.");
     }
-    const settings23 = obj && obj.format === BACKUP_FORMAT ? obj.settings : obj;
-    const data = parseStored(settings23);
+    const settings24 = obj && obj.format === BACKUP_FORMAT ? obj.settings : obj;
+    const data = parseStored(settings24);
     if (!data) throw new Error("No Userscript++ settings found in this file.");
     const names = Object.keys(data.plugins);
     const s3 = data.plugins.Settings || {};
@@ -16154,8 +16332,8 @@ ${orphaned.join("\n")}`);
     }
     return invalid;
   }
-  function previewImport(settings23) {
-    const data = clone2(settings23);
+  function previewImport(settings24) {
+    const data = clone2(settings24);
     const invalid = sanitizeImport(data);
     const turnOn = [], turnOff = [];
     let changed = 0;
@@ -16239,8 +16417,8 @@ ${orphaned.join("\n")}`);
   }
   var lastInvalid = [];
   var lastImportInvalid = () => lastInvalid.slice();
-  async function importSettings(settings23, { data: pluginData } = {}) {
-    const data = clone2(settings23);
+  async function importSettings(settings24, { data: pluginData } = {}) {
+    const data = clone2(settings24);
     data.plugins ??= {};
     lastInvalid = sanitizeImport(data);
     if (lastInvalid.length) logger38.warn(`导入时丢掉了 ${lastInvalid.length} 个不合法的设置项`, lastInvalid);
@@ -16336,9 +16514,9 @@ ${orphaned.join("\n")}`);
       logger39.debug("写入主题缓存失败", e3);
     }
   }
-  function cacheCss(url, css8) {
-    cssCache.set(url, css8);
-    readDisk()[url] = { css: css8, at: Date.now() };
+  function cacheCss(url, css9) {
+    cssCache.set(url, css9);
+    readDisk()[url] = { css: css9, at: Date.now() };
     writeDisk();
   }
   function dropCache(url) {
@@ -16394,9 +16572,9 @@ ${orphaned.join("\n")}`);
     writePartition().themes = list2.map((t3) => ({ ...t3 }));
     emit4();
   }
-  function parseThemeMeta(css8) {
+  function parseThemeMeta(css9) {
     const meta = {};
-    const m3 = /\/\*\*([\s\S]*?)\*\//.exec(css8);
+    const m3 = /\/\*\*([\s\S]*?)\*\//.exec(css9);
     if (m3) {
       for (const line of m3[1].split(/\r?\n/)) {
         const mm = /@(name|author|description)\s+(.+)$/.exec(line.replace(/^\s*\*?\s*/, ""));
@@ -16441,9 +16619,9 @@ ${orphaned.join("\n")}`);
       throw new Error(`Failed to fetch theme (${e3?.message || "network error"}).`);
     }
     if (!res.ok) throw new Error(`Failed to fetch theme (${res.status}).`);
-    const css8 = await res.text();
-    if (!css8.trim()) throw new Error("Theme file is empty.");
-    return css8;
+    const css9 = await res.text();
+    if (!css9.trim()) throw new Error("Theme file is empty.");
+    return css9;
   }
   function applyTheme(t3) {
     const name = styleName(t3.url);
@@ -16471,11 +16649,11 @@ ${orphaned.join("\n")}`);
       registerStyle2(name, disk.css);
       if (Date.now() - (disk.at || 0) < REFRESH_MS) return;
     }
-    fetchCss2(t3.url).then((css8) => {
-      cacheCss(t3.url, css8);
+    fetchCss2(t3.url).then((css9) => {
+      cacheCss(t3.url, css9);
       const cur = [...themesList(), ...foreignAllSiteThemes()].find((x4) => x4.url === t3.url);
       if (!cur || !cur.enabled || !isThemesEnabled() || !isOnlineThemesEnabled()) return;
-      registerStyle2(name, css8);
+      registerStyle2(name, css9);
     }).catch((e3) => logger39.warn(`加载在线主题失败${disk ? "(继续使用缓存)" : ""}:${t3.url}`, e3.message));
   }
   function applyAllThemes() {
@@ -16492,17 +16670,17 @@ ${orphaned.join("\n")}`);
     const err = validateThemeUrl(url);
     if (err) throw new Error(err);
     if (themesList().some((t3) => t3.url === url)) throw new Error("This theme is already added.");
-    const css8 = await fetchCss2(url);
-    cacheCss(url, css8);
-    const meta = parseThemeMeta(css8);
+    const css9 = await fetchCss2(url);
+    cacheCss(url, css9);
+    const meta = parseThemeMeta(css9);
     const theme = { url, name: meta.name || nameFromUrl(url), author: meta.author || "", description: meta.description || "", enabled: false };
     if (themesList().some((t3) => t3.url === url)) throw new Error("This theme is already added.");
     saveThemes([...themesList(), theme]);
     return { ...theme };
   }
   var randomId = () => "local-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
-  function addLocalTheme(name, css8) {
-    const meta = parseThemeMeta(css8 || "");
+  function addLocalTheme(name, css9) {
+    const meta = parseThemeMeta(css9 || "");
     const theme = {
       url: randomId(),
       name: String(name || "").trim() || meta.name || "Untitled",
@@ -16510,18 +16688,18 @@ ${orphaned.join("\n")}`);
       description: meta.description || "",
       enabled: false,
       local: true,
-      css: String(css8 || "")
+      css: String(css9 || "")
     };
     saveThemes([...themesList(), theme]);
     return { ...theme };
   }
-  function updateLocalTheme(id, { name, css: css8 } = {}) {
+  function updateLocalTheme(id, { name, css: css9 } = {}) {
     const list2 = themesList().map((t4) => ({ ...t4 }));
     const t3 = list2.find((x4) => x4.url === id && x4.local);
     if (!t3) return false;
     if (name != null) t3.name = String(name);
-    if (css8 != null) {
-      t3.css = String(css8);
+    if (css9 != null) {
+      t3.css = String(css9);
       const meta = parseThemeMeta(t3.css);
       if (meta.description != null) t3.description = meta.description;
       if (meta.author) t3.author = meta.author;
@@ -16580,14 +16758,14 @@ ${orphaned.join("\n")}`);
     const p3 = readPartition();
     return { css: p3.customCSS || "", enabled: p3.customCSSEnabled !== false };
   }
-  function setQuickCss({ css: css8, enabled } = {}) {
+  function setQuickCss({ css: css9, enabled } = {}) {
     const st = writePartition();
-    if (css8 != null) st.customCSS = String(css8);
+    if (css9 != null) st.customCSS = String(css9);
     if (enabled != null) st.customCSSEnabled = !!enabled;
   }
   function applyQuickCss() {
-    const { css: css8, enabled } = getQuickCss();
-    if (enabled && css8) registerStyle2(QUICK_CSS, css8);
+    const { css: css9, enabled } = getQuickCss();
+    if (enabled && css9) registerStyle2(QUICK_CSS, css9);
     else disableStyle(QUICK_CSS);
   }
 
@@ -16688,9 +16866,9 @@ ${orphaned.join("\n")}`);
   var esc = (s3) => s3.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   var span = (k4, t3) => `<span class="uspp-bloom-app-hl-${k4}">${esc(t3)}</span>`;
   var TOKEN = /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|@[\w-]+|#[\da-fA-F]{3,8}\b|-?(?:\d+\.?\d*|\.\d+)(?:%|[a-zA-Z]+)?|!important\b|--[\w-]+|[\w-]+|[{}:;,()]/g;
-  function highlightCss(css8) {
+  function highlightCss(css9) {
     let out = "", last3 = 0, depth = 0, afterColon = false, inParen = 0;
-    const src = String(css8 ?? "");
+    const src = String(css9 ?? "");
     for (const m3 of src.matchAll(TOKEN)) {
       const t3 = m3[0], i3 = m3.index;
       if (i3 > last3) out += esc(src.slice(last3, i3));
@@ -18481,7 +18659,7 @@ uspp-bloom-app-root > *, .uspp-bloom-app-shadow-mount > * { pointer-events: auto
     showToast(ok === false ? "Couldn't copy diagnostic info." : "Diagnostic info copied.", ok === false ? "ERROR" : "SUCCESS");
     return ok;
   }
-  var settings22 = definePluginSettings2({
+  var settings23 = definePluginSettings2({
     showSiteEntry: {
       type: OptionType2.BOOLEAN,
       default: true,
@@ -18544,7 +18722,7 @@ uspp-bloom-app-root > *, .uspp-bloom-app-shadow-mount > * { pointer-events: auto
     authors: ["Userscript++"],
     required: true,
     site: "*",
-    settings: settings22,
+    settings: settings23,
     commands: [
       { id: "uspp.palette", name: "Search commands, plugins and settings", keywords: ["palette", "find"], defaultKey: "Alt+Shift+P", run: () => openPalette() },
       { id: "uspp.settings", name: "Open settings", keywords: ["preferences", "options"], run: () => openSettings() },
@@ -18557,7 +18735,7 @@ uspp-bloom-app-root > *, .uspp-bloom-app-shadow-mount > * { pointer-events: auto
     ],
     start() {
       migratePluginSetting(NAME2, "showSiteEntry", "showMenu");
-      setDebugLogs(settings22.store.debugLogs);
+      setDebugLogs(settings23.store.debugLogs);
       lastImport().catch(() => {
       });
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", afterStart, { once: true });
@@ -19285,12 +19463,12 @@ uspp-bloom-app-root > *, .uspp-bloom-app-shadow-mount > * { pointer-events: auto
   }
   function LocalThemeModal({ onClose, theme }) {
     const [name, setName] = useState(theme?.name || "");
-    const [css8, setCss] = useState(theme?.css || "");
-    const ok = name.trim() && css8.trim();
+    const [css9, setCss] = useState(theme?.css || "");
+    const ok = name.trim() && css9.trim();
     const save5 = () => {
       if (!ok) return;
-      if (theme) updateLocalTheme(theme.url, { name: name.trim(), css: css8 });
-      else addLocalTheme(name.trim(), css8);
+      if (theme) updateLocalTheme(theme.url, { name: name.trim(), css: css9 });
+      else addLocalTheme(name.trim(), css9);
       onClose();
     };
     return h(
@@ -19310,7 +19488,7 @@ uspp-bloom-app-root > *, .uspp-bloom-app-shadow-mount > * { pointer-events: auto
         h("label", { className: "uspp-bloom-app-row-title" }, "Name"),
         h(Input, { autoFocus: true, placeholder: "My theme", value: name, onChange: (e3) => setName(e3.target.value) }),
         h("label", { className: "uspp-bloom-app-row-title" }, "CSS"),
-        h(CodeEditor, { value: css8, onChange: setCss, placeholder: "/* your CSS */", minHeight: 260, language: "css" })
+        h(CodeEditor, { value: css9, onChange: setCss, placeholder: "/* your CSS */", minHeight: 260, language: "css" })
       )
     );
   }
@@ -19405,7 +19583,7 @@ uspp-bloom-app-root > *, .uspp-bloom-app-shadow-mount > * { pointer-events: auto
       SettingsStore.addPrefixChangeListener(SITES_PATH, fn2);
       return () => SettingsStore.removePrefixChangeListener(SITES_PATH, fn2);
     }, []);
-    const { css: css8, enabled } = getQuickCss();
+    const { css: css9, enabled } = getQuickCss();
     return h(
       "div",
       { className: "uspp-bloom-app-page", "data-uspp-bloom-app-page": "quickcss" },
@@ -19414,7 +19592,7 @@ uspp-bloom-app-root > *, .uspp-bloom-app-shadow-mount > * { pointer-events: auto
         { title: "Enable Quick CSS", description: `Applies as you type, only on ${siteLabel()}. Turning it off keeps your code but stops applying it.` },
         h(Switch, { checked: enabled, label: "Enable Quick CSS", onChange: (v3) => setQuickCss({ enabled: v3 }) })
       ),
-      h(CodeEditor, { value: css8, readOnly: !enabled, placeholder: "Paste your CSS here...", minHeight: 360, language: "css", onChange: (v3) => setQuickCss({ css: v3 }) })
+      h(CodeEditor, { value: css9, readOnly: !enabled, placeholder: "Paste your CSS here...", minHeight: 360, language: "css", onChange: (v3) => setQuickCss({ css: v3 }) })
     );
   }
 
@@ -20346,7 +20524,7 @@ uspp-bloom-app-root > *, .uspp-bloom-app-shadow-mount > * { pointer-events: auto
       getNotificationHistory,
       theme: currentTheme,
       // 样式与主题(作用于当前站点分区)
-      registerStyle: (name, css8) => registerStyle2(name, css8),
+      registerStyle: (name, css9) => registerStyle2(name, css9),
       enableStyle,
       disableStyle,
       unregisterStyle,

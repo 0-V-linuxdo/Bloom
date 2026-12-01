@@ -178,7 +178,13 @@ function titleFor(stored: number, instant: number) {
 }
 
 function unitRole(unit: HTMLElement) {
-    const value = searchUnitRole(unit) ?? unit.getAttribute("data-message-author-role") ?? unit.closest(Sel.turn)?.getAttribute("data-turn") ?? unit.querySelector(Sel.authorRole)?.getAttribute("data-message-author-role");
+    const authored = unit.querySelector(Sel.authorRole);
+    const value = searchUnitRole(unit)
+        ?? unit.getAttribute("data-conversation-role")
+        ?? unit.getAttribute("data-message-author-role")
+        ?? unit.closest(Sel.turn)?.getAttribute("data-turn")
+        ?? authored?.getAttribute("data-conversation-role")
+        ?? authored?.getAttribute("data-message-author-role");
     if (isRole(value)) return value;
     const id = unitMessageIds(unit).at(-1);
     return conversationData(currentConversationId())?.chain.find(message => message.id === id)?.role ?? null;

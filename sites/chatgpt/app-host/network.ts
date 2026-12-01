@@ -283,11 +283,16 @@ function aliases(id: string) {
 
 function paneTurnIds(host: Element) {
     const ids = new Set<string>();
-    for (const el of host.querySelectorAll("[data-turn-key], [data-response-annotation-target], [data-chatgpt-search-message-ids]")) {
+    for (const el of host.querySelectorAll("[data-turn-key], [data-response-annotation-target], [data-response-update-item], [data-chatgpt-search-message-ids], [data-history-message-id], [data-content-search-unit-key]")) {
+        const unitKey = el.getAttribute("data-content-search-unit-key");
         for (const value of [
             el.getAttribute("data-turn-key"),
             el.getAttribute("data-response-annotation-target"),
+            el.getAttribute("data-response-update-item"),
+            el.getAttribute("data-history-message-id"),
+            el.getAttribute("data-message-id"),
             ...(el.getAttribute("data-chatgpt-search-message-ids") ?? "").split(/\s+/),
+            unitKey?.split(":").at(-1),
         ]) {
             if (value) for (const alias of aliases(value)) ids.add(alias);
         }

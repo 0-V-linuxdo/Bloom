@@ -87,6 +87,113 @@ export const LIVE_SHELL = `
   </main>
 </div>`;
 
+export const WORK_SHELL = `
+<aside class="app-shell-left-panel">
+  <div id="app-shell-sidebar">
+    <nav aria-label="Chat history">
+      <div data-app-action-sidebar-scroll>
+        <button data-app-action-sidebar-thread-row data-app-action-sidebar-thread-id="local:11111111-1111-4111-8111-111111111111" data-app-action-sidebar-thread-title="Everest">Everest</button>
+      </div>
+    </nav>
+    <div class="profile-footer">
+      <button aria-label="Open profile menu" aria-haspopup="menu">Account</button>
+    </div>
+  </div>
+</aside>`;
+
+export const CODEX_BOTH = `
+<aside class="app-shell-left-panel">
+  <div id="app-shell-sidebar">
+    <nav data-app-navigation-rail aria-label="App navigation">
+      <button aria-label="Home">Home</button>
+      <div class="relative shrink-0 w-9">
+        <div class="flex min-w-0 flex-1 justify-center">
+          <button aria-label="Open profile menu" aria-haspopup="menu">P</button>
+        </div>
+      </div>
+    </nav>
+    <nav aria-label="Chat history">
+      <div data-app-action-sidebar-scroll>
+        <button data-app-action-sidebar-thread-row data-app-action-sidebar-thread-id="local:11111111-1111-4111-8111-111111111111" data-app-action-sidebar-thread-title="Everest">Everest</button>
+      </div>
+    </nav>
+  </div>
+</aside>`;
+
+
+export const OFFICIAL_RAIL_SHELL = `
+<div id="root">
+  <header data-app-shell-header-toolbar>
+    <button type="button" aria-label="Forward" id="thread-forward">Forward</button>
+    <div data-thread-title id="thread-title">Everest</div>
+  </header>
+  <div class="relative flex min-h-0 min-w-0 flex-1">
+    <aside class="app-shell-left-panel">
+      <div class="flex min-w-0 overflow-hidden absolute inset-y-0 start-0" id="inset-panel">
+        <div id="sidebar-outer">
+          <div id="app-shell-sidebar">
+            <div class="flex min-h-0 min-w-0 flex-1" id="sidebar-inner">
+              <nav data-app-navigation-rail aria-label="App navigation" id="icon-rail">
+                <button type="button" aria-label="Home" id="rail-home">Home</button>
+                <div class="relative shrink-0 w-9" id="account-slot">
+                  <div class="flex items-center flex-col gap-2" id="account-col">
+                    <div class="flex w-full">
+                      <div class="flex min-w-0 flex-1 items-center gap-0 sidebar-item justify-center">
+                        <div class="flex min-w-0 flex-1 justify-center" id="account-btn-wrap">
+                          <button type="button" aria-label="Open profile menu" aria-haspopup="menu" id="profile-btn">P</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </nav>
+              <nav aria-label="Chat history" id="chat-history">
+                <div data-app-action-sidebar-scroll id="chat-scroll">
+                  <button type="button" data-app-action-sidebar-thread-row id="chat-row">Everest</button>
+                </div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <main id="thread-main">
+      <div data-app-action-timeline-scroll id="timeline">
+        <div data-turn-key="t1" id="turn-1">Hello from the thread</div>
+      </div>
+      <form data-chatgpt-composer id="composer">
+        <div data-composer-input><div contenteditable="true" class="ProseMirror" id="composer-input">draft</div></div>
+      </form>
+    </main>
+  </div>
+</div>`;
+
+export const OFFICIAL_WORK_SHELL = `
+<div id="root">
+  <header data-app-shell-header-toolbar>
+    <div data-thread-title id="thread-title">Everest</div>
+  </header>
+  <div class="relative flex min-h-0 min-w-0 flex-1">
+    <aside class="app-shell-left-panel">
+      <div id="app-shell-sidebar">
+        <nav aria-label="Chat history" id="chat-history">
+          <div data-app-action-sidebar-scroll id="chat-scroll">
+            <button type="button" data-app-action-sidebar-thread-row id="chat-row">Everest</button>
+          </div>
+        </nav>
+        <div class="profile-footer" id="account-slot">
+          <button type="button" aria-label="Open profile menu" aria-haspopup="menu" id="profile-btn">Account</button>
+        </div>
+      </div>
+    </aside>
+    <main id="thread-main">
+      <div data-app-action-timeline-scroll id="timeline"><div data-turn-key="t1">Hello</div></div>
+      <form data-chatgpt-composer id="composer"><div data-composer-input><div contenteditable="true" class="ProseMirror">draft</div></div></form>
+    </main>
+  </div>
+</div>`;
+
+
 export function mount(html: string) {
     document.body.innerHTML = html;
 }

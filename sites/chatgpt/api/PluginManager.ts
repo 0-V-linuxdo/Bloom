@@ -71,12 +71,18 @@ export const isPluginEnabled = (plugin: Plugin) => {
     return !!plugin.required || ((readSetting(plugin.name, "enabled") as boolean | undefined) ?? !!plugin.enabledByDefault);
 };
 
-export const isPluginStarted = (name: string) => {
-    const U = getU();
-    const plugin = U?.plugins?.[usppNameOf(name)];
-    if (plugin) return !!plugin.started;
-    return started.has(name);
-};
+function usppPlugin(name: string) {
+    return getU()?.plugins?.[usppNameOf(name)];
+}
+
+function markStarted(name: string, value: boolean) {
+    if (value) started.add(name);
+    else started.delete(name);
+    const plugin = usppPlugin(name);
+    if (plugin && typeof plugin === "object") plugin.started = value;
+}
+
+export const isPluginStarted = (name: string) => started.has(name) || !!usppPlugin(name)?.started;
 
 const styleId = (plugin: Plugin) => `plugin-${plugin.name}`;
 
@@ -88,19 +94,20 @@ function applyStyles(plugin: Plugin) {
 }
 
 function startPlugin(plugin: Plugin) {
-    if (started.has(plugin.name)) return;
+    if (isPluginStarted(plugin.name)) return;
     try {
         applyStyles(plugin);
         plugin.start?.();
-        started.add(plugin.name);
+        markStarted(plugin.name, true);
     } catch (e) {
+        markStarted(plugin.name, false);
         removeStyle(styleId(plugin));
         logger.error(`Failed to start ${plugin.name}`, e);
     }
 }
 
 function stopPlugin(plugin: Plugin) {
-    started.delete(plugin.name);
+    markStarted(plugin.name, false);
     removeStyle(styleId(plugin));
     try {
         plugin.stop?.();
@@ -111,9 +118,12 @@ function stopPlugin(plugin: Plugin) {
 
 const phaseOf = (plugin: Plugin) => plugin.startAt ?? StartAt.HostReady;
 
+// Production boot is Userscript++ (`startPhase` is tests-only), so `reached` stays empty.
+const phaseReady = (plugin: Plugin) => !reached.size || reached.has(phaseOf(plugin));
+
 function applyEnabled(plugin: Plugin) {
     if (isPluginEnabled(plugin)) {
-        if (reached.has(phaseOf(plugin))) startPlugin(plugin);
+        if (phaseReady(plugin)) startPlugin(plugin);
         return;
     }
     stopPlugin(plugin);
@@ -130,7 +140,9 @@ export function haltPlugin(plugin: Plugin) {
 }
 
 export function runPlugin(plugin: Plugin) {
-    if (isPluginEnabled(plugin) && reached.has(phaseOf(plugin))) startPlugin(plugin);
+    if (!isPluginEnabled(plugin)) return;
+    if (!phaseReady(plugin)) return;
+    startPlugin(plugin);
 }
 
 export function setPluginEnabled(plugin: Plugin, enabled: boolean) {
@@ -143,7 +155,7 @@ export function setPluginEnabled(plugin: Plugin, enabled: boolean) {
 function sweepDisabled() {
     for (const plugin of plugins.values()) {
         if (plugin.required || isPluginEnabled(plugin)) continue;
-        if (started.has(plugin.name)) stopPlugin(plugin);
+        if (isPluginStarted(plugin.name)) stopPlugin(plugin);
         else removeStyle(styleId(plugin));
     }
 }
@@ -177,7 +189,7 @@ onSettingChange((name, key) => {
         notifyState();
         return;
     }
-    if (!started.has(name)) return;
+    if (!isPluginStarted(name)) return;
     try {
         applyStyles(plugin);
         plugin.onSettingsChange?.(key);

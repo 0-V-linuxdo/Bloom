@@ -7,13 +7,64 @@
 import { definePluginSettings } from "#api/Settings";
 import { useIdentityMarks } from "#host/identity";
 import { Sel } from "#host/selectors";
+import { watchBody } from "#utils/dom";
 import definePlugin, { OptionType, StartAt } from "#utils/types";
 
-const FOOTER = `:is(${Sel.sidebarScroll}, :has(> ${Sel.sidebarScroll})) + :has(${Sel.menuButton})`;
-const RAIL_ROW = `${Sel.rail} > :has(${Sel.menuButton})`;
-const ROW = `:is(${FOOTER}, ${RAIL_ROW}, ${Sel.oldProfile}):not(:hover)`;
+import { SIDEBAR_PANEL } from "../sidebarOpacity";
+
+const PROFILE = `:is(${Sel.profile}, ${Sel.oldProfile}, [data-bloom-profile], button[aria-label="打开个人资料菜单"])`;
+const ROW_ATTR = "data-bloom-identity-row";
+const SLOT = `[${ROW_ATTR}="slot"]`;
+const FOOTER = `[${ROW_ATTR}="footer"]`;
 const AVATAR = "[data-bloom-profile-avatar]";
-const BESIDE_AVATAR = `:is(${ROW}, ${ROW} :has(${AVATAR})) > :not(${AVATAR}, :has(${AVATAR}))`;
+
+/**
+ * Pick exactly one wrapper per account chip. Official rail: the 40×40
+ * `rail > :has(profile)` slot, never the inner flex-col gap-2 or the button
+ * (those two used to stack 0.5×0.5 on the chip). Expanded Work / chatgpt.com
+ * footers climb to the last wrapper that is not the sidebar panel, rail, or
+ * conversation list.
+ */
+export function markIdentityRows(root: ParentNode = document) {
+    const keep = new Set<Element>();
+    for (const profile of root.querySelectorAll(PROFILE)) {
+        const row = pickRow(profile);
+        if (!row) continue;
+        const kind = rowKind(row);
+        if (row.getAttribute(ROW_ATTR) !== kind) row.setAttribute(ROW_ATTR, kind);
+        keep.add(row);
+    }
+    for (const stale of root.querySelectorAll(`[${ROW_ATTR}]`)) {
+        if (!keep.has(stale)) stale.removeAttribute(ROW_ATTR);
+    }
+}
+
+function pickRow(profile: Element): HTMLElement | null {
+    const rail = profile.closest(`:is(${Sel.rail}, ${Sel.oldRail})`);
+    if (rail) {
+        let el = profile.parentElement;
+        while (el && el.parentElement !== rail) el = el.parentElement;
+        return el ?? (profile instanceof HTMLElement ? profile : null);
+    }
+    let choice = profile instanceof HTMLElement ? profile : null;
+    let el = profile.parentElement;
+    while (el) {
+        if (isLarge(el)) break;
+        choice = el;
+        el = el.parentElement;
+    }
+    return choice;
+}
+
+function isLarge(el: Element) {
+    if (el === document.body || el.id === "root" || el.id === "app") return true;
+    if (el.matches(`:is(${SIDEBAR_PANEL}, ${Sel.rail}, ${Sel.oldRail}, ${Sel.conversationSidebar})`)) return true;
+    return !!(el.matches(`:is(${Sel.sidebarScroll})`) || el.querySelector(`:is(${Sel.sidebarScroll})`));
+}
+
+function rowKind(row: HTMLElement): "slot" | "footer" {
+    return row.parentElement?.matches(`:is(${Sel.rail}, ${Sel.oldRail})`) ? "slot" : "footer";
+}
 
 const settings = definePluginSettings({
     opacity: { type: OptionType.SLIDER, description: "Opacity of the account row in the bottom-left of the sidebar. It returns to full opacity on hover.", min: 0, max: 100, default: 50, unit: "%" },
@@ -22,7 +73,16 @@ const settings = definePluginSettings({
 
 function css() {
     const { opacity, fadeAvatar } = settings.store;
-    return opacity >= 100 ? "" : `${fadeAvatar ? ROW : BESIDE_AVATAR}{opacity:${opacity / 100}!important}`;
+    if (opacity >= 100) return "";
+    const fade = `opacity:${opacity / 100}!important`;
+    // The official rail slot *is* the 40×40 avatar chip. A parent opacity
+    // cannot leave a child avatar unfaded, so the slot is faded once whether
+    // or not fadeAvatar is on. fadeAvatar still decides whether an expanded
+    // row includes the avatar, or only the text beside it.
+    const slot = `${SLOT}:not(:hover){${fade}}`;
+    if (fadeAvatar) return `${SLOT}:not(:hover),${FOOTER}:not(:hover){${fade}}`;
+    const beside = `${FOOTER}:not(:hover) > :not(${AVATAR}, :has(${AVATAR})),${FOOTER}:not(:hover) :has(${AVATAR}) > :not(${AVATAR}, :has(${AVATAR})){${fade}}`;
+    return `${slot}${beside}`;
 }
 
 let release: (() => void) | undefined;
@@ -38,9 +98,15 @@ export default definePlugin({
     settings,
     styles: css,
     start() {
-        release = useIdentityMarks();
+        const unmark = useIdentityMarks();
+        const unwatch = watchBody(() => markIdentityRows());
+        release = () => {
+            unwatch();
+            unmark();
+        };
     },
     stop() {
         release?.();
+        release = undefined;
     },
 });

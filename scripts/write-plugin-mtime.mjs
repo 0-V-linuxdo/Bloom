@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -61,7 +61,8 @@ function collectPluginUpdatedAt() {
         const name = pluginNameFromIndex(indexPath);
         if (!name) continue;
         const legacy = rel.replace(/^sites\/chatgpt\/plugins\//, "src/plugins/");
-        const t = gitUpdatedAt(rel, legacy, legacy.replace(/^src\/plugins\//, "src/plugins/_core/"));
+        const t = gitUpdatedAt(rel, legacy, legacy.replace(/^src\/plugins\//, "src/plugins/_core/"))
+            || Math.round(statSync(indexPath).mtimeMs);
         if (t) stamps[name] = t;
     }
     return stamps;

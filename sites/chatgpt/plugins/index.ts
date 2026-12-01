@@ -26,6 +26,7 @@ import RecentTopics from "./recentTopics";
 import ResponseNotification from "./responseNotification";
 import Settings from "./settings";
 import SidebarIdentityOpacity from "./sidebarIdentityOpacity";
+import SidebarOpacity from "./sidebarOpacity";
 import StarChats from "./starChats";
 import StreamerMode from "./streamerMode";
 import TemporaryChat from "./temporaryChat";
@@ -54,6 +55,7 @@ const list: Plugin[] = [
     PromptQueue,
     RecentTopics,
     ResponseNotification,
+    SidebarOpacity,
     SidebarIdentityOpacity,
     StarChats,
     StreamerMode,

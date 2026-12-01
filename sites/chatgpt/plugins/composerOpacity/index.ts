@@ -30,7 +30,7 @@ function css() {
     if (opacity >= 100) return "";
     if (isAppHost()) {
         const wash = `color-mix(in srgb, ${APP_FILL} ${opacity}%, transparent)`;
-        return `[class*="ComposerLayoutRoot"], [data-composer-layout], [data-chatgpt-composer]{--composer-layout-surface-background:${wash}!important;--composer-background-color:${wash}!important;--composer-layout-surface-backdrop-filter:blur(${blur}px)!important}`;
+        return `[class*="ComposerLayoutRoot"], [data-composer-layout], [data-chatgpt-composer], [data-codex-composer-root]{--composer-layout-surface-background:${wash}!important;--composer-background-color:${wash}!important;--composer-layout-surface-backdrop-filter:blur(${blur}px)!important}`;
     }
     const clear = "background-color:transparent!important;background-image:none!important;box-shadow:none!important";
     const paint = `background-color:color-mix(in srgb, ${FILL} ${opacity}%, transparent)!important;background-image:none!important;backdrop-filter:blur(${blur}px)!important;-webkit-backdrop-filter:blur(${blur}px)!important`;

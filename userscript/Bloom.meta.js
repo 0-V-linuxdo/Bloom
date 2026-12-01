@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bloom++
 // @namespace    https://github.com/0-V-linuxdo/Bloom
-// @version      2.1.0
+// @version      2.1.1
 // @description  Void++-style plugin host for chatgpt.com. Tab favicon, input history, recent chats, reply notify, next-prompt queue, Recents status, wider thread, thread outline, message times, streamer blur, custom home greeting, custom sidebar identity, hide Share, Dictation, sidebar name, Download apps, upgrade CTAs, and ads.
 // @author       0-V-linuxdo & Bloom contributors
 // @license      GPL-3.0-or-later

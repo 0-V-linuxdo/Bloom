@@ -23,6 +23,7 @@ import RecentTopics from "../chatgpt/plugins/recentTopics";
 import ResponseNotification from "../chatgpt/plugins/responseNotification";
 import Settings from "../chatgpt/plugins/settings";
 import SidebarIdentityOpacity from "../chatgpt/plugins/sidebarIdentityOpacity";
+import SidebarOpacity from "../chatgpt/plugins/sidebarOpacity";
 import StarChats from "../chatgpt/plugins/starChats";
 import StreamerMode from "../chatgpt/plugins/streamerMode";
 import Themes from "../chatgpt/plugins/themes";
@@ -47,6 +48,7 @@ const list: Plugin[] = [
     NoSidebarNewChat,
     RecentTopics,
     ResponseNotification,
+    SidebarOpacity,
     SidebarIdentityOpacity,
     StarChats,
     StreamerMode,

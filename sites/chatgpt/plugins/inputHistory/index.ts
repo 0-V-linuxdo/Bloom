@@ -165,7 +165,7 @@ function composerFrom(el: EventTarget | null) {
 }
 
 function composerPopupOpen() {
-    const root = composerInput()?.closest("[data-chatgpt-composer], [data-composer-input], form");
+    const root = composerInput()?.closest("[data-chatgpt-composer], [data-codex-composer-root], [data-composer-input], form");
     if (root?.querySelector('[aria-expanded="true"]')) return true;
     for (const el of document.querySelectorAll('[role="listbox"], [role="menu"], [data-radix-popper-content-wrapper], [cmdk-root], [cmdk-list]')) {
         if (!(el instanceof HTMLElement) || el.closest("[data-bloom]")) continue;

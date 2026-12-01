@@ -18,7 +18,7 @@ export interface Turn {
     streaming: boolean;
 }
 
-const ROLE_ATTRS = ["data-turn", "data-message-author-role"] as const;
+const ROLE_ATTRS = ["data-turn", "data-message-author-role", "data-conversation-role"] as const;
 const UNIT_ROLE = /:(user|assistant)$/;
 const MESSAGE_UNIT = `${Sel.messageUnit}, ${Sel.oldMessage}`;
 
@@ -43,10 +43,18 @@ export function threadScroller(): HTMLElement | null {
 }
 
 export const searchUnitRole = (unit: Element): Role | null => {
-    const fromKey = unit.getAttribute("data-chatgpt-search-unit-key")?.match(UNIT_ROLE)?.[1];
+    const fromKey = (unit.getAttribute("data-chatgpt-search-unit-key") ?? unit.getAttribute("data-content-search-unit-key"))?.match(UNIT_ROLE)?.[1];
     if (isRole(fromKey)) return fromKey;
-    if (unit.matches(Sel.userBubble)) return "user";
-    if (unit.matches(Sel.assistantReply) || unit.matches(Sel.assistantMarkdown)) return "assistant";
+    const fromAttr = unit.getAttribute("data-conversation-role")
+        ?? unit.getAttribute("data-message-author-role")
+        ?? unit.closest("[data-conversation-role], [data-message-author-role]")?.getAttribute("data-conversation-role")
+        ?? unit.closest("[data-conversation-role], [data-message-author-role]")?.getAttribute("data-message-author-role");
+    if (isRole(fromAttr)) return fromAttr;
+    const hasUser = unit.matches(Sel.userBubble) || !!unit.querySelector(Sel.userBubble);
+    const hasAssistant = unit.matches(Sel.assistantReply) || unit.matches(Sel.assistantMarkdown)
+        || !!unit.querySelector(`${Sel.assistantReply}, ${Sel.assistantMarkdown}`);
+    if (hasUser && !hasAssistant) return "user";
+    if (hasAssistant && !hasUser) return "assistant";
     return null;
 };
 
@@ -60,8 +68,16 @@ const roleUnits = (root: ParentNode) => {
     return bubbles;
 };
 
-const ownMessageIds = (el: Element) =>
-    (el.getAttribute("data-chatgpt-search-message-ids") ?? el.getAttribute("data-message-id") ?? el.getAttribute("data-response-annotation-target"))?.split(/\s+/).filter(Boolean) ?? [];
+const ownMessageIds = (el: Element) => {
+    const raw = el.getAttribute("data-chatgpt-search-message-ids")
+        ?? el.getAttribute("data-message-id")
+        ?? el.getAttribute("data-history-message-id")
+        ?? el.getAttribute("data-response-annotation-target")
+        ?? el.getAttribute("data-response-update-item");
+    if (raw) return raw.split(/\s+/).filter(Boolean);
+    const fromUnit = el.getAttribute("data-content-search-unit-key")?.split(":").at(-1);
+    return fromUnit ? [fromUnit] : [];
+};
 
 export function unitMessageIds(unit: Element) {
     const own = ownMessageIds(unit);
@@ -167,7 +183,7 @@ function computeSummary(turn: Turn) {
         const titles = groupTitles(scope);
         if (titles.length) return titles.join(" · ");
     }
-    const body = turn.el.querySelector<HTMLElement>(turn.role === "assistant" ? `${Sel.markdown}, ${Sel.assistantMarkdown}` : ".whitespace-pre-wrap") ?? turn.el;
+    const body = turn.el.querySelector<HTMLElement>(turn.role === "assistant" ? `${Sel.markdown}, ${Sel.assistantMarkdown}` : Sel.userBody) ?? turn.el;
     const extras = [...body.querySelectorAll<HTMLElement>(NOT_CONTENT)].map(el => normalizeText(el.textContent ?? "")).filter(Boolean);
     const text = extras.reduce((rest, extra) => rest.replace(extra, "\n"), body.innerText || body.textContent || "");
     const lines = text.split("\n").map(normalizeText).filter(line => line && !SKIP_LINE.test(line) && !STATUS_LINE.test(line));

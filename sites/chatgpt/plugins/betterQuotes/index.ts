@@ -140,7 +140,7 @@ function hostChip() {
 function userUnit(el: Element) {
     const unit = el.closest<HTMLElement>(Sel.searchUnit) ?? el.closest<HTMLElement>(Sel.oldMessage);
     if (!unit) return null;
-    const role = searchUnitRole(unit) ?? unit.getAttribute("data-message-author-role");
+    const role = searchUnitRole(unit) ?? unit.getAttribute("data-conversation-role") ?? unit.getAttribute("data-message-author-role");
     return role === "user" ? unit : null;
 }
 

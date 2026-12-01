@@ -42,6 +42,7 @@ const REQUIRED: Record<string, Scope[]> = {
     CustomSidebarIdentity: ["sidebar"],
     NoSidebarIdentity: ["sidebar"],
     SidebarIdentityOpacity: ["sidebar"],
+    SidebarOpacity: ["sidebar"],
 };
 
 const missingSince = new Map<Scope, number>();

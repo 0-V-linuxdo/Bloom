@@ -9,9 +9,13 @@ import definePlugin, { OptionType, StartAt } from "#utils/types";
 
 const SEL = [
     '[data-chatgpt-search-unit-key$=":user"] blockquote:not(.twitter-tweet)',
+    '[data-content-search-unit-key$=":user"] blockquote:not(.twitter-tweet)',
     '[data-message-author-role="user"] blockquote:not(.twitter-tweet)',
+    '[data-conversation-role="user"] blockquote:not(.twitter-tweet)',
     '[data-turn-key] [data-message-author-role="user"] blockquote:not(.twitter-tweet)',
+    '[data-turn-key] [data-conversation-role="user"] blockquote:not(.twitter-tweet)',
     '[class~="group/user-message"] blockquote:not(.twitter-tweet)',
+    "[data-user-message-bubble] blockquote:not(.twitter-tweet)",
 ].join(",");
 
 const settings = definePluginSettings({
