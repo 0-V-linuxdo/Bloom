@@ -8,8 +8,8 @@ import { definePluginSettings } from "#api/Settings";
 import { icon } from "#components/icons";
 import { conversationTitle } from "#host/conversation";
 import { conversationData, network } from "#host/network";
-import { currentConversationId, isHomePath, isTemporaryChat, onRouteChange } from "#host/route";
-import { conversationLinks, projectName } from "#host/sidebar";
+import { currentConversationId, isHomePath, isTemporaryChat, onRouteChange, sameConversationId } from "#host/route";
+import { openConversation, openHome, projectName } from "#host/sidebar";
 import { chainSummary, listTurns, turnSummary } from "#host/thread";
 import { classNameFactory } from "#utils/css";
 import { h } from "#utils/dom";
@@ -49,10 +49,30 @@ const settings = definePluginSettings({
 let panel: HTMLElement | null = null;
 let items: string[] = [];
 let selected = 0;
+
+/** Official UI can detach the switcher node without going through close(). */
+function livePanel() {
+    if (panel && !panel.isConnected) panel = null;
+    return panel;
+}
 let controller: AbortController | undefined;
 let unsubscribers: (() => void)[] = [];
 
 const currentKey = () => isTemporaryChat() ? null : currentConversationId() ?? (isHomePath() ? HOME : null);
+
+function sameKey(a: string, b: string) {
+    if (a === b) return true;
+    if (a === HOME || b === HOME) return false;
+    return sameConversationId(a, b);
+}
+
+function compactVisits(visits: string[]) {
+    const out: string[] = [];
+    for (const key of visits) {
+        if (!out.some(existing => sameKey(existing, key))) out.push(key);
+    }
+    return out.slice(0, MAX_VISITS);
+}
 
 function prune<T>(record: Record<string, T>, keep: Set<string>) {
     return Object.fromEntries(Object.entries(record).filter(([id]) => keep.has(id)));
@@ -67,7 +87,7 @@ function remember(id: string) {
 
 function visit(key: string | null) {
     if (!key) return;
-    const visits = [key, ...settings.store.visits.filter(item => item !== key)].slice(0, MAX_VISITS);
+    const visits = [key, ...settings.store.visits.filter(item => !sameKey(item, key))].slice(0, MAX_VISITS);
     const keep = new Set(visits);
     settings.store.visits = visits;
     if (Object.keys(settings.store.previews).some(id => !keep.has(id))) settings.store.previews = prune(settings.store.previews, keep);
@@ -75,47 +95,51 @@ function visit(key: string | null) {
     if (key !== HOME) remember(key);
 }
 
+function dropRecords<T>(record: Record<string, T>, id: string) {
+    return Object.fromEntries(Object.entries(record).filter(([key]) => !sameKey(key, id)));
+}
+
 function forget(id: string) {
-    if (!settings.store.visits.includes(id)) return;
-    const { [id]: _title, ...titles } = settings.store.titles;
-    const { [id]: _preview, ...previews } = settings.store.previews;
-    const { [id]: _project, ...projects } = settings.store.projects;
-    settings.store.visits = settings.store.visits.filter(key => key !== id);
-    settings.store.titles = titles;
-    settings.store.previews = previews;
-    settings.store.projects = projects;
+    if (!settings.store.visits.some(key => sameKey(key, id))) return;
+    settings.store.visits = settings.store.visits.filter(key => !sameKey(key, id));
+    settings.store.titles = dropRecords(settings.store.titles, id);
+    settings.store.previews = dropRecords(settings.store.previews, id);
+    settings.store.projects = dropRecords(settings.store.projects, id);
+}
+
+function visitKey(id: string) {
+    return settings.store.visits.find(key => sameKey(key, id)) ?? id;
 }
 
 function capturePreview(id: string | null) {
-    if (!id || !settings.store.visits.includes(id)) return;
+    if (!id || !settings.store.visits.some(key => sameKey(key, id))) return;
+    const key = visitKey(id);
     const preview: Preview = {};
-    const chain = conversationData(id)?.chain ?? [];
+    const chain = conversationData(id)?.chain ?? conversationData(key)?.chain ?? [];
     for (const message of chain) preview[message.role] = truncate(chainSummary(message), PREVIEW_CHARS);
-    if (id === currentConversationId()) {
+    if (sameConversationId(id, currentConversationId())) {
         for (const turn of listTurns()) {
             const summary = turnSummary(turn);
             if (summary) preview[turn.role] = truncate(summary, PREVIEW_CHARS);
         }
     }
-    const previous = settings.store.previews[id];
+    const previous = settings.store.previews[key];
     if (!preview.user && !preview.assistant) return;
     if (previous?.user === preview.user && previous?.assistant === preview.assistant) return;
-    settings.store.previews = { ...settings.store.previews, [id]: preview };
+    settings.store.previews = { ...settings.store.previews, [key]: preview };
 }
 
 function candidates() {
     const limit = Number(settings.store.maxRecent);
-    return settings.store.visits.filter(key => key !== HOME || settings.store.includeHome).slice(0, limit);
+    return compactVisits(settings.store.visits).filter(key => key !== HOME || settings.store.includeHome).slice(0, limit);
 }
 
 function go(key: string) {
     close();
-    if (key === currentKey()) return;
-    const link = key === HOME
-        ? document.querySelector<HTMLElement>('[data-testid="create-new-chat-button"], nav a[href="/"], [data-sidebar-destination="builtin:home"]')
-        : conversationLinks(key)[0];
-    if (link) link.click();
-    else location.assign(key === HOME ? "/" : `/c/${key}`);
+    const current = currentKey();
+    if (current && sameKey(key, current)) return;
+    if (key === HOME) openHome();
+    else openConversation(key);
 }
 
 function thumb(key: string) {
@@ -144,7 +168,7 @@ function card(key: string, index: number) {
 }
 
 function pick() {
-    if (items.length) go(items[selected]);
+    if (livePanel() && items.length) go(items[selected]);
     else close();
 }
 
@@ -158,7 +182,7 @@ function open() {
     capturePreview(currentConversationId());
     const current = currentKey();
     items = candidates();
-    if (current) items = [current, ...items.filter(key => key !== current)].slice(0, Number(settings.store.maxRecent));
+    if (current) items = [current, ...items.filter(key => !sameKey(key, current))].slice(0, Number(settings.store.maxRecent));
     selected = items.length > 1 ? 1 : 0;
     const list = items.length
         ? h("div", { class: cl("list"), attrs: { "role": "listbox", "aria-label": "Recent chats" } }, ...items.map(card))
@@ -180,11 +204,11 @@ function onKeydown(event: KeyboardEvent) {
     if (event.ctrlKey && !event.altKey && !event.metaKey && isTrigger(event)) {
         event.preventDefault();
         event.stopPropagation();
-        if (!panel) open();
+        if (!livePanel()) open();
         else select(selected + (event.shiftKey ? -1 : 1));
         return;
     }
-    if (!panel) return;
+    if (!livePanel()) return;
     const handled: Record<string, () => void> = {
         Escape: close,
         Enter: pick,
@@ -201,7 +225,19 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 function onKeyup(event: KeyboardEvent) {
-    if (panel && event.key === "Control") pick();
+    // Official ChatGPT.app (Codex) binds Ctrl+` to toggleTerminal and can swallow
+    // the keydown (preventDefault, and in some states the Bloom handler never runs)
+    // when the conversation sidebar is collapsed. The matching keyup still reaches
+    // the page — open the switcher then, once. Do not cycle on keyup.
+    if (event.ctrlKey && !event.altKey && !event.metaKey && isTrigger(event)) {
+        if (!livePanel()) {
+            event.preventDefault();
+            event.stopPropagation();
+            open();
+        }
+        return;
+    }
+    if (livePanel() && event.key === "Control") pick();
 }
 
 export default definePlugin({
@@ -226,14 +262,15 @@ export default definePlugin({
                 visit(currentKey());
             }),
             network.on("conversation", ({ id }) => {
-                if (settings.store.visits.includes(id)) remember(id);
+                if (settings.store.visits.some(key => sameKey(key, id))) remember(id);
                 capturePreview(id);
             }),
             network.on("conversation-missing", ({ id }) => forget(id)),
         ];
         const { visits, titles, previews } = settings.store;
-        const stale = visits.filter(key => key !== HOME && (key.startsWith("local-") || !(titles[key] || previews[key])));
-        if (stale.length) settings.store.visits = visits.filter(key => !stale.includes(key));
+        const stale = new Set(visits.filter(key => key !== HOME && (key.startsWith("local-") || !(titles[key] || previews[key]))));
+        const next = compactVisits(visits.filter(key => !stale.has(key)));
+        if (next.length !== visits.length || next.some((key, index) => key !== visits[index])) settings.store.visits = next;
         visit(currentKey());
     },
     stop() {

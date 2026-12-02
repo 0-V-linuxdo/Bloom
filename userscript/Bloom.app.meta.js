@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bloom++ (ChatGPT app)
 // @namespace    https://github.com/0-V-linuxdo/Bloom
-// @version      2.1.2
+// @version      2.1.5
 // @description  Bloom++ host for the official ChatGPT macOS app. Injected over loopback CDP; not a web userscript.
 // @author       0-V-linuxdo & Bloom contributors
 // @license      GPL-3.0-or-later

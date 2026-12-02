@@ -6,7 +6,7 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { destroyPlugins, isPluginStarted, pluginIssue, registerPlugins, setPluginEnabled, watchDisabledPlugins } from "../sites/chatgpt/api/PluginManager";
+import { destroyPlugins, isPluginStarted, pluginIssue, registerPlugins, runPlugin, setPluginEnabled, watchDisabledPlugins } from "../sites/chatgpt/api/PluginManager";
 import { writeSetting } from "../sites/chatgpt/api/Settings";
 import { caretLine, composerInput, readDraft, writeDraft } from "../sites/chatgpt/app-host/composer";
 import { conversationTitle } from "../sites/chatgpt/app-host/conversation";
@@ -18,6 +18,7 @@ import { profileChips, sidebarMounts } from "../sites/chatgpt/app-host/sidebar";
 import { listTurns, turnSummary } from "../sites/chatgpt/app-host/thread";
 import BetterQuotes from "../sites/chatgpt/plugins/betterQuotes";
 import { bindApi } from "../sites/chatgpt/runtime";
+import type { Plugin } from "../sites/chatgpt/utils/types";
 import { CODEX_BOTH, mount, WORK_SHELL } from "./fixtures";
 
 const THREAD = "local:11111111-1111-4111-8111-111111111111";
@@ -114,6 +115,31 @@ describe("app route", () => {
 <div data-chatgpt-composer data-composer-input>
   <div contenteditable="true" class="ProseMirror"><p></p></div>
 </div>`);
+        expect(currentConversationId()).toBeNull();
+        expect(isHomePath()).toBe(true);
+    });
+
+    test("ignores a stale composer id when sidebar rows exist but none is selected", () => {
+        const bare = THREAD.replace(/^local:/, "");
+        mount(`<div data-app-navigation-rail></div>
+<div data-app-action-sidebar-scroll>
+  <button data-app-action-sidebar-thread-row data-app-action-sidebar-thread-id="${THREAD}" data-app-action-sidebar-thread-selected="false" data-app-action-sidebar-thread-title="Everest">Everest</button>
+</div>
+<main><h1>What should we work on in Void++?</h1></main>
+<div data-chatgpt-composer data-composer-input>
+  <div data-above-composer-conversation-id="${bare}"></div>
+  <div contenteditable="true" class="ProseMirror"><p></p></div>
+</div>`);
+        expect(currentConversationId()).toBeNull();
+        expect(isHomePath()).toBe(true);
+    });
+
+    test("after official Home, a leftover composer id does not block switching back to that chat", () => {
+        const bare = THREAD.replace(/^local:/, "");
+        mount(APP_SHELL);
+        document.querySelector("[data-chatgpt-composer]")?.setAttribute("data-above-composer-conversation-id", bare);
+        expect(currentConversationId()).toBe(THREAD);
+        document.querySelector("[data-app-action-sidebar-thread-row]")?.setAttribute("data-app-action-sidebar-thread-selected", "false");
         expect(currentConversationId()).toBeNull();
         expect(isHomePath()).toBe(true);
     });
@@ -530,6 +556,31 @@ describe("app landmarks", () => {
         expect(isPluginStarted("BetterQuotes")).toBe(true);
         expect(running).toBe(1);
         expect(pluginIssue("BetterQuotes")).toBeUndefined();
+    });
+
+    test("keeps RecentTopics running when the conversation sidebar is collapsed", () => {
+        let running = 0;
+        const plugin: Plugin = {
+            ...BetterQuotes,
+            name: "RecentTopics",
+            start() { running += 1; },
+            stop() { running = 0; },
+        };
+        registerPlugins([plugin]);
+        mount(APP_SHELL);
+        for (const el of document.querySelectorAll<HTMLElement>("[data-app-navigation-rail], [data-app-action-sidebar-scroll]")) show(el);
+        runPlugin(plugin);
+        expect(isPluginStarted("RecentTopics")).toBe(true);
+        expect(running).toBe(1);
+        document.querySelector("[data-app-action-sidebar-scroll]")?.remove();
+        syncLandmarks();
+        expect(isPluginStarted("RecentTopics")).toBe(true);
+        expect(running).toBe(1);
+        expect(pluginIssue("RecentTopics")).toBeUndefined();
+        document.querySelector("[data-app-navigation-rail]")?.remove();
+        syncLandmarks();
+        expect(isPluginStarted("RecentTopics")).toBe(false);
+        expect(running).toBe(0);
     });
 });
 

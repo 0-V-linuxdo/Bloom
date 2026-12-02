@@ -26,7 +26,9 @@ const REQUIRED: Record<string, string[]> = {
     BetterNavigator: [Sel.timelineScroll, Sel.turn],
     BetterQuotes: [Sel.turn],
     MessageTimestamps: [Sel.turn],
-    RecentTopics: [Sel.sidebarScroll],
+    // The conversation list unmounts when the sidebar is collapsed; keep the
+    // switcher (Ctrl+`) alive as long as the official rail is still up.
+    RecentTopics: [Sel.sidebarScroll, Sel.rail],
 };
 
 export function syncLandmarks() {

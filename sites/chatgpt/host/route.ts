@@ -19,3 +19,4 @@ export const currentConversationId = bridgeValue(() => impl().currentConversatio
 export const isHomePath = bridgeValue(() => impl().isHomePath, web.isHomePath);
 export const isProjectHome = bridgeValue(() => impl().isProjectHome, web.isProjectHome);
 export const isTemporaryChat = bridgeValue(() => impl().isTemporaryChat, web.isTemporaryChat);
+export const sameConversationId = bridgeValue(() => impl().sameConversationId, web.sameConversationId);

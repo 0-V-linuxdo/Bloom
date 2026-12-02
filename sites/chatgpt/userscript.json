@@ -4,7 +4,7 @@
     "namespace": "https://github.com/0-V-linuxdo/Bloom",
     "description": "Void++-style plugin host for chatgpt.com. Tab favicon, input history, recent chats, reply notify, next-prompt queue, Recents status, wider thread, thread outline, message times, streamer blur, custom home greeting, custom sidebar identity, hide Share, Dictation, sidebar name, Download apps, upgrade CTAs, and ads.",
     "author": "0-V-linuxdo & Bloom contributors",
-    "version": "2.1.2",
+    "version": "2.1.5",
     "license": "GPL-3.0-or-later",
     "icon": "https://raw.githubusercontent.com/0-V-linuxdo/Bloom/refs/heads/v2/assets/logos/app-icon/bloom-icon.svg",
     "fileName": "Bloom",

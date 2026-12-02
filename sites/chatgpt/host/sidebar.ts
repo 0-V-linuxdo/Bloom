@@ -21,3 +21,5 @@ export const sidebarTitle = bridgeValue(() => impl().sidebarTitle, web.sidebarTi
 export const projectName = bridgeValue(() => impl().projectName, web.projectName);
 export const profileChips = bridgeValue(() => impl().profileChips, web.profileChips);
 export const conversationLinks = bridgeValue(() => impl().conversationLinks, web.conversationLinks);
+export const openConversation = bridgeValue(() => impl().openConversation, web.openConversation);
+export const openHome = bridgeValue(() => impl().openHome, web.openHome);

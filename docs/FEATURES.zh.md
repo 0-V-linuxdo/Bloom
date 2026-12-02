@@ -56,7 +56,7 @@
 ### 2.3 路由与会话
 
 - 当前会话 id 只看 pathname 里的 `/c/{id}`（含 `/g/{gizmo}/c/{id}`）。`/` 和 `/g/{gizmo}`（无 `/c/`）是“草稿落地页”。
-- ChatGPT.app 的地址一直是 `app://-/index.html`，没有 `/c/{id}`。会话 id 先看侧栏选中行的 `data-app-action-sidebar-thread-id`；侧栏收起后这些行会卸掉，就改读输入框上的 `data-above-composer-conversation-id`（2.0.129）。`local:{uuid}` 与裸 uuid 视为同一会话，避免收起侧栏时被当成离开对话。两处都没有 id 才是首页。
+- ChatGPT.app 的地址一直是 `app://-/index.html`，没有 `/c/{id}`。会话 id 先看侧栏选中行的 `data-app-action-sidebar-thread-id`；侧栏收起后这些行会卸掉，就改读输入框上的 `data-above-composer-conversation-id`（2.0.129）。`local:{uuid}` 与裸 uuid 视为同一会话，避免收起侧栏时被当成离开对话。侧栏里还有会话行、但没有一行是选中的，是官方首页 / New chat / 项目新对话壳（地址仍是 `app://-/index.html`）：不要把输入框上残留的上一会话 id 当成当前会话，否则 RecentTopics 的 Ctrl+` 会以为已经在那个会话里而直接 return（2.1.4）。两处都没有 id，或属于这种未选中行的首页壳，才是首页。
 - ChatGPT.app 有时把多条用户消息挂在同一个 `history-content:turn:{id}` 下，用户气泡又没有自己的 `data-message-id`。Bloom 给同一包装里的后续用户消息加上 `#1`、`#2` 后缀，避免加星、目录刻度和时间戳共用一个 id（2.0.130）。
 - 第一条消息发出后 URL 从 `/` 或 `/g/…` 变成 `/c/{新id}`：这是**同一次对话的迁移**，不是切会话（状态、队列、计时都要跟过去）。
 - 点另一条 Recents、点 New chat：这是**真切会话**，离开时正在生成的回复不算“完成”（不响通知、不画完成图标、不发队列）。
@@ -215,10 +215,11 @@ CSS 为主。设置：`hideShareChat`（会话头部 Share 和用户消息操作
 默认开｜`HostReady`｜chat, ui｜Void++ 同名
 
 - 按住 `Ctrl` 再按 `` ` ``（兼容中文输入法下的 `·`、日文 `｀` 等同键位）弹出最近打开过的会话列表（Arc 式）；继续按 `` ` `` 往下选，`Shift` 反向，松开 `Ctrl` 跳转。也可 Enter 确认、Esc 取消、点击某项跳转、点外面关闭。
+- 官方 ChatGPT.app（Codex）把与 Bloom 相同的 `Ctrl`+`` ` `` 绑在 `toggleTerminal`（Open Terminal，另有 `CmdOrCtrl+J`）上。侧栏展开时两边都会收到 keydown：Bloom 打开切换器，官方也会把焦点送到终端输入框。侧栏收起后，官方会在 keydown 上 `preventDefault`，Bloom 的 keydown 监听有时根本不会跑到，面板就打不开；同一下按键的 keyup 仍会到达页面（2.1.5）：若当时面板还没打开（或官方界面已把面板节点从文档里拆掉、模块里还留着已脱离的引用），就在 keyup 打开一次，不在 keyup 上循环选项。松开 Ctrl 仍然确认跳转。收起对话侧栏时官方会卸掉会话列表滚动容器；2.1.5 起 RecentTopics 不再因此被 pause（导航栏还在就保持运行），这样收起后的 `Ctrl`+`` ` `` 仍然能打开切换器。
 - 面板居中，横向排卡片（Arc 式，同 Void++）：每张卡上方是 16:9 缩略图，画最后一轮的用户气泡（靠右，最多两行）和助手回复（靠左，最多四行）；没有预览时显示 Bloom 花形，New chat 首页显示加号；下方是会话标题和带文件夹图标的项目名（如有）。卡片宽度随窗口变化（8.5–12.75rem），放不下时面板横向滚动。←/→ 和 ↑/↓ 都能切换。
 - 列表按“最近访问”排序，当前会话排第一，打开时默认选中第二项。
 - 标题来源：已缓存 → 网络采集的标题 → 侧栏链接文字 → 页面标题。离开会话、标签页隐藏时记录该会话的预览。
-- 跳转优先点击侧栏里对应链接（SPA 内跳转），找不到再 `location.assign`。
+- 跳转优先点击侧栏里对应行或链接（SPA 内跳转）。`local:{uuid}` 与裸 uuid、`local:client-new-thread:{uuid}` 视为同一会话，避免切到最近记录时因 id 形式不同找不到行。网页版找不到行时才 `location.assign('/c/{id}')` 或 `/`。ChatGPT.app 的地址一直是 `app://-/index.html`，没有 `/c/{id}`，硬跳转会卡在官方加载页，所以只点击官方侧栏行 / New chat / Home 按钮，必要时先点“显示侧栏”等行出现；绝不点击 `a[href="/"]`、`a[href="/index.html"]` 或 `a[href^="/c/"]`，也绝不 `location.assign`（网页版那份 fallback 在 `app:` 协议下也不会执行）。卡在加载页时，再点侧栏会话标题或顶栏标题也会像没反应、要连点好几次，这是同一类问题，不是另有一层挡住点击。官方标题栏（`data-app-shell-titlebar`）本身是 `pointer-events: none` 的拖动手势区，顶栏上的会话标题文本不可点；侧栏行外层也可以是 `pointer-events: none`，点击仍打在标题文字上并冒泡到行的官方 `onClick`。Bloom 的 `openConversation` 也是对行调用 `click()`，即使行是 `pointer-events: none`。
 - 设置：`maxRecent`（下拉 3–12，默认 5，存字符串）、`includeHome`（把 New chat 首页也算进列表，默认真）；隐藏：`visits: string[]`（`"home"` 代表首页）、`titles: {id: 标题}`、`previews: {id: {user, assistant}}`、`projects: {id: 项目名}`。
 - 面板是设置卡片的外观（Bloom 底色、细边框、长阴影），选中卡片加描边。没有记录时显示 “Open a few chats, then hold Ctrl+` to switch.”，松开 Ctrl 只关闭面板。
 - 打开一条已删除或无权访问的会话时，ChatGPT 请求 `GET /backend-api/conversations/{id}` 得到 404，宿主发出 `conversation-missing`，RecentTopics 把它从 `visits`、`titles`、`previews`、`projects` 里删掉。

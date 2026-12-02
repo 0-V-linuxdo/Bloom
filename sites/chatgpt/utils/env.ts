@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-export const PACKAGE_VERSION = "2.1.2";
+export const PACKAGE_VERSION = "2.1.5";
 
 /** True when the page is the official ChatGPT.app (app: protocol). Used to pick host adapters. */
 export function isAppProtocol(): boolean {

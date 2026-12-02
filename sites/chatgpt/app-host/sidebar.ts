@@ -9,6 +9,7 @@ import { normalizeText } from "#utils/misc";
 
 import { markIdentity, textLeaves } from "../web-host/sidebar";
 import { queryAll, queryVisible } from "./query";
+import { sameConversationId } from "./route";
 import { Sel } from "./selectors";
 
 export type MountKind = "expanded" | "rail" | "profile";
@@ -103,16 +104,130 @@ export function accountMenu() {
 }
 
 export const conversationLinks = (id: string) =>
-    queryAll<HTMLElement>(Sel.threadRow).filter(row => row.getAttribute("data-app-action-sidebar-thread-id") === id);
+    queryAll<HTMLElement>(Sel.threadRow).filter(row => sameConversationId(row.getAttribute("data-app-action-sidebar-thread-id"), id));
 
 export function sidebarTitle(id: string) {
-    const row = conversationLinks(id)[0]
-        ?? queryAll<HTMLElement>(Sel.threadRow).find(row => {
-            const value = row.getAttribute("data-app-action-sidebar-thread-id") ?? "";
-            return value.endsWith(id) || id.endsWith(value.replace(/^local:/, ""));
-        });
+    const row = conversationLinks(id)[0];
     const title = row?.getAttribute("data-app-action-sidebar-thread-title") ?? normalizeText(row?.textContent ?? "");
     return title || null;
+}
+
+const SHOW_SIDEBAR = [
+    'button[aria-label="Show sidebar" i]',
+    'button[aria-label="Open sidebar" i]',
+    'button[aria-label="显示侧栏" i]',
+    'button[aria-label="打开侧栏" i]',
+    'button[aria-label="顯示側欄" i]',
+    'button[aria-label="打開側欄" i]',
+].join(", ");
+
+const HOME_SELECTORS = [
+    '[data-testid="create-new-chat-button"]',
+    '[aria-label="New chat" i]',
+    '[aria-label="新聊天"]',
+    '[data-sidebar-destination="builtin:home"]',
+].join(", ");
+
+const PROJECT_NEW_CHAT = /start new chat in/i;
+const NEW_CHAT_LABEL = /^(?:new chat|新聊天)$/i;
+
+let pendingNav: { observer: MutationObserver; timeout: number; } | null = null;
+
+function cancelPendingNav() {
+    if (!pendingNav) return;
+    pendingNav.observer.disconnect();
+    clearTimeout(pendingNav.timeout);
+    pendingNav = null;
+}
+
+function clickIfPresent(el: HTMLElement | null | undefined) {
+    if (!el) return false;
+    el.click();
+    return true;
+}
+
+function revealSidebar() {
+    const button = queryAll<HTMLElement>(SHOW_SIDEBAR).find(el => !el.closest("[data-bloom]"));
+    return clickIfPresent(button);
+}
+
+function isHardNavAnchor(el: Element) {
+    if (!(el instanceof HTMLAnchorElement)) return false;
+    try {
+        const url = new URL(el.href, location.origin);
+        if (url.origin !== location.origin) return false;
+        return url.pathname === "/" || url.pathname === "/index.html" || url.pathname.startsWith("/c/");
+    } catch {
+        return false;
+    }
+}
+
+function officialHomeControls() {
+    const seen = new Set<HTMLElement>();
+    const out: HTMLElement[] = [];
+    const add = (el: HTMLElement | null) => {
+        if (!el || seen.has(el) || el.closest("[data-bloom], [data-app-action-sidebar-project-row]")) return;
+        // Official app:// pages live at /index.html. Clicking a[href="/"] or /c/{id} is a hard navigation that sticks on the loading shell.
+        if (isHardNavAnchor(el)) return;
+        const label = `${el.getAttribute("aria-label") ?? ""} ${el.textContent ?? ""}`;
+        if (PROJECT_NEW_CHAT.test(label)) return;
+        seen.add(el);
+        out.push(el);
+    };
+    for (const el of queryAll<HTMLElement>(HOME_SELECTORS)) add(el);
+    for (const el of queryAll<HTMLElement>("button, [role='button']")) {
+        if (NEW_CHAT_LABEL.test(normalizeText(el.textContent ?? ""))) add(el);
+    }
+    const visible = out.filter(isVisible);
+    return visible.length ? visible : out;
+}
+
+function whenAvailable(tryOpen: () => boolean, ms = 2000) {
+    if (tryOpen()) return true;
+    cancelPendingNav();
+    const observer = new MutationObserver(() => {
+        if (tryOpen()) cancelPendingNav();
+    });
+    if (document.body) {
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["data-app-action-sidebar-thread-id", "data-sidebar-destination", "aria-label"],
+        });
+    }
+    pendingNav = { observer, timeout: window.setTimeout(cancelPendingNav, ms) };
+    return false;
+}
+
+/** Open a chat by clicking its official sidebar row. Never hard-navigates; app:// has no /c/{id}. */
+export function openConversation(id: string) {
+    const tryOpen = () => clickIfPresent(conversationLinks(id)[0]);
+    if (tryOpen()) {
+        cancelPendingNav();
+        return true;
+    }
+    revealSidebar();
+    if (tryOpen()) {
+        cancelPendingNav();
+        return true;
+    }
+    return whenAvailable(tryOpen);
+}
+
+/** Open New chat / Home via official controls. Never location.assign on app://. */
+export function openHome() {
+    const tryOpen = () => clickIfPresent(officialHomeControls()[0]);
+    if (tryOpen()) {
+        cancelPendingNav();
+        return true;
+    }
+    revealSidebar();
+    if (tryOpen()) {
+        cancelPendingNav();
+        return true;
+    }
+    return whenAvailable(tryOpen);
 }
 
 export function projectName(_href: string) {

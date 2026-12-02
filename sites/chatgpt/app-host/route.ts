@@ -56,9 +56,19 @@ function composerThreadId() {
 
 export function currentConversationId() {
     const selected = selectedThreadId();
+    if (selected) {
+        lastKnownId = selected;
+        return selected;
+    }
+    // Official Home / New chat / project new-chat: rows stay in the sidebar, none selected.
+    // data-above-composer-conversation-id can still hold the previous chat, which made
+    // isHomePath() false and RecentTopics go() skip the switch (2.1.4).
+    if (queryAll<HTMLElement>(Sel.threadRow).length > 0) {
+        lastKnownId = null;
+        return null;
+    }
     const composer = composerThreadId();
-    const id = selected
-        ?? (lastKnownId && composer && sameConversationId(lastKnownId, composer) ? lastKnownId : composer);
+    const id = lastKnownId && composer && sameConversationId(lastKnownId, composer) ? lastKnownId : composer;
     lastKnownId = id;
     return id;
 }

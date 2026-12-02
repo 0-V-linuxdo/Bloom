@@ -20,6 +20,14 @@ export const conversationIdFromHref = (href: string) => {
     }
 };
 
+const bareConversationId = (value: string) => value.replace(/^local:/, "").split(":").at(-1) ?? value;
+
+export function sameConversationId(a: string | null | undefined, b: string | null | undefined) {
+    if (!a || !b) return a === b;
+    if (a === b) return true;
+    return a.endsWith(b) || b.endsWith(a.replace(/^local:/, "")) || bareConversationId(a) === bareConversationId(b);
+}
+
 export const currentConversationId = () => location.pathname.match(CONVERSATION_PATH)?.[1] ?? null;
 
 export const isHomePath = () => location.pathname === "/";

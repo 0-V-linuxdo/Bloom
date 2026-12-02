@@ -15,7 +15,7 @@ export const PLUGIN_UPDATED_AT: Record<string, number> = {
     "CustomSidebarIdentity": 1795964484000,
     "GreetingCustomizer": 1795964484000,
     "InputHistory": 1796126094000,
-    "MessageTimestamps": 1796126094000,
+    "MessageTimestamps": 1796142879000,
     "NoDictation": 1795964484000,
     "NoShareLink": 1795964484000,
     "NoSidebarIdentity": 1795964484000,

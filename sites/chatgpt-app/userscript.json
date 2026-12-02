@@ -4,7 +4,7 @@
     "namespace": "https://github.com/0-V-linuxdo/Bloom",
     "description": "Bloom++ host for the official ChatGPT macOS app. Injected over loopback CDP; not a web userscript.",
     "author": "0-V-linuxdo & Bloom contributors",
-    "version": "2.1.2",
+    "version": "2.1.5",
     "license": "GPL-3.0-or-later",
     "fileName": "Bloom.app",
     "global": "BloomPP",

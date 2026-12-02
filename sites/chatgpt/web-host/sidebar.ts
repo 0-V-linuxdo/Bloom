@@ -4,9 +4,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { isVisible } from "#utils/dom";
+import { isAppProtocol } from "#utils/env";
 import { normalizeText } from "#utils/misc";
 
-import { conversationIdFromHref } from "./route";
+import { conversationIdFromHref, sameConversationId } from "./route";
 import { Sel } from "./selectors";
 
 export type MountKind = "expanded" | "rail" | "profile";
@@ -122,11 +124,70 @@ export function accountMenu() {
 }
 
 export const conversationLinks = (id: string) =>
-    [...document.querySelectorAll<HTMLAnchorElement>(Sel.conversationLink)].filter(link => !link.closest("[data-bloom]") && conversationIdFromHref(link.href) === id);
+    [...document.querySelectorAll<HTMLAnchorElement>(Sel.conversationLink)].filter(link => !link.closest("[data-bloom]") && sameConversationId(conversationIdFromHref(link.href), id));
 
 export function sidebarTitle(id: string) {
     const link = conversationLinks(id).find(a => normalizeText(a.textContent ?? ""));
     return link ? normalizeText(link.textContent ?? "") : null;
+}
+
+const HOME_SELECTORS = [
+    '[data-testid="create-new-chat-button"]',
+    '[aria-label="New chat" i]',
+    '[aria-label="新聊天"]',
+    '[data-sidebar-destination="builtin:home"]',
+].join(", ");
+
+const PROJECT_NEW_CHAT = /start new chat in/i;
+const NEW_CHAT_LABEL = /^(?:new chat|新聊天)$/i;
+
+function officialHomeControls() {
+    const seen = new Set<HTMLElement>();
+    const out: HTMLElement[] = [];
+    const add = (el: HTMLElement | null) => {
+        if (!el || seen.has(el) || el.closest("[data-bloom], [data-app-action-sidebar-project-row]")) return;
+        const label = `${el.getAttribute("aria-label") ?? ""} ${el.textContent ?? ""}`;
+        if (PROJECT_NEW_CHAT.test(label)) return;
+        seen.add(el);
+        out.push(el);
+    };
+    for (const el of document.querySelectorAll<HTMLElement>(HOME_SELECTORS)) add(el);
+    for (const el of document.querySelectorAll<HTMLAnchorElement>("nav a[href], a[href='/']")) {
+        try {
+            const url = new URL(el.href, location.origin);
+            if (url.origin === location.origin && url.pathname === "/") add(el);
+        } catch { /* ignore bad hrefs */ }
+    }
+    for (const el of document.querySelectorAll<HTMLElement>("button, [role='button']")) {
+        if (NEW_CHAT_LABEL.test(normalizeText(el.textContent ?? ""))) add(el);
+    }
+    const visible = out.filter(isVisible);
+    return visible.length ? visible : out;
+}
+
+const bareConversationId = (value: string) => value.replace(/^local:/, "").split(":").at(-1) ?? value;
+
+export function openConversation(id: string) {
+    const link = conversationLinks(id)[0];
+    if (link) {
+        link.click();
+        return true;
+    }
+    // This helper is also bundled into Bloom.app.user.js. Never hard-navigate app:// pages.
+    if (isAppProtocol()) return false;
+    location.assign(`/c/${bareConversationId(id)}`);
+    return true;
+}
+
+export function openHome() {
+    const control = officialHomeControls()[0];
+    if (control) {
+        control.click();
+        return true;
+    }
+    if (isAppProtocol()) return false;
+    location.assign("/");
+    return true;
 }
 
 export function projectName(href: string) {

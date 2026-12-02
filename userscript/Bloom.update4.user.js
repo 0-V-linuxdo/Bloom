@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bloom++
 // @namespace    https://github.com/0-V-linuxdo/Bloom
-// @version      2.1.2
+// @version      2.1.5
 // @description  Void++-style plugin host for chatgpt.com. Tab favicon, input history, recent chats, reply notify, next-prompt queue, Recents status, wider thread, thread outline, message times, streamer blur, custom home greeting, custom sidebar identity, hide Share, Dictation, sidebar name, Download apps, upgrade CTAs, and ads.
 // @author       0-V-linuxdo & Bloom contributors
 // @homepageURL  https://github.com/0-V-linuxdo/Bloom
@@ -1744,7 +1744,7 @@ Public License instead of this License.  But first, please read
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "2.1.2" : "0.0.0";
+  var VERSION = true ? "2.1.5" : "0.0.0";
   var IS_DEV = true ? false : false;
   var BUILD_TYPE = IS_DEV ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -2464,7 +2464,7 @@ ${key}`;
     while (!isHostReady2() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, HYDRATION_POLL_MS2));
   }
 
-  var PACKAGE_VERSION = "2.1.2";
+  var PACKAGE_VERSION = "2.1.5";
   function isAppProtocol() {
     try {
       return typeof location !== "undefined" && location.protocol === "app:";
@@ -3628,7 +3628,7 @@ ${key}`;
     "CustomSidebarIdentity": 1795964484e3,
     "GreetingCustomizer": 1795964484e3,
     "InputHistory": 1796126094e3,
-    "MessageTimestamps": 1796126094e3,
+    "MessageTimestamps": 1796142879e3,
     "NoDictation": 1795964484e3,
     "NoShareLink": 1795964484e3,
     "NoSidebarIdentity": 1795964484e3,
@@ -4335,8 +4335,16 @@ ${key}`;
   }
   function currentConversationId() {
     const selected2 = selectedThreadId();
+    if (selected2) {
+      lastKnownId = selected2;
+      return selected2;
+    }
+    if (queryAll(Sel.threadRow).length > 0) {
+      lastKnownId = null;
+      return null;
+    }
     const composer = composerThreadId();
-    const id = selected2 ?? (lastKnownId && composer && sameConversationId(lastKnownId, composer) ? lastKnownId : composer);
+    const id = lastKnownId && composer && sameConversationId(lastKnownId, composer) ? lastKnownId : composer;
     lastKnownId = id;
     return id;
   }
@@ -4645,7 +4653,8 @@ ${key}`;
     isHomePath: () => isHomePath2,
     isProjectHome: () => isProjectHome2,
     isTemporaryChat: () => isTemporaryChat2,
-    onRouteChange: () => onRouteChange2
+    onRouteChange: () => onRouteChange2,
+    sameConversationId: () => sameConversationId2
   });
   var logger12 = new Logger2("Route");
   var CONVERSATION_PATH2 = /\/c\/(?!local-)([\w-]+)/;
@@ -4657,6 +4666,12 @@ ${key}`;
       return null;
     }
   };
+  var bareConversationId2 = (value) => value.replace(/^local:/, "").split(":").at(-1) ?? value;
+  function sameConversationId2(a3, b3) {
+    if (!a3 || !b3) return a3 === b3;
+    if (a3 === b3) return true;
+    return a3.endsWith(b3) || b3.endsWith(a3.replace(/^local:/, "")) || bareConversationId2(a3) === bareConversationId2(b3);
+  }
   var currentConversationId2 = () => location.pathname.match(CONVERSATION_PATH2)?.[1] ?? null;
   var isHomePath2 = () => location.pathname === "/";
   var PROJECT_HOME = /^\/g\/g-p-[^/]+(?:\/project)?\/?$/;
@@ -5244,7 +5259,9 @@ ${key}`;
     BetterNavigator: [Sel.timelineScroll, Sel.turn],
     BetterQuotes: [Sel.turn],
     MessageTimestamps: [Sel.turn],
-    RecentTopics: [Sel.sidebarScroll]
+    // The conversation list unmounts when the sidebar is collapsed; keep the
+    // switcher (Ctrl+`) alive as long as the official rail is still up.
+    RecentTopics: [Sel.sidebarScroll, Sel.rail]
   };
   function syncLandmarks() {
     const home2 = isHomePath();
@@ -5512,6 +5529,8 @@ ${key}`;
     accountMenu: () => accountMenu2,
     conversationLinks: () => conversationLinks2,
     markIdentity: () => markIdentity,
+    openConversation: () => openConversation2,
+    openHome: () => openHome2,
     profileChips: () => profileChips2,
     projectName: () => projectName2,
     sidebarMounts: () => sidebarMounts2,
@@ -5525,6 +5544,8 @@ ${key}`;
     conversationLinks: () => conversationLinks,
     expandedFooters: () => expandedFooters,
     markIdentity: () => markIdentity,
+    openConversation: () => openConversation,
+    openHome: () => openHome,
     profileChips: () => profileChips,
     projectName: () => projectName,
     sidebarMounts: () => sidebarMounts,
@@ -5607,10 +5628,63 @@ ${key}`;
   function accountMenu() {
     return profileButtons().map(openedMenu).find((menu) => menu != null) ?? [...document.querySelectorAll('[role="menu"]')].find((menu) => !menu.closest("[data-bloom]") && (EMAIL.test(menu.textContent ?? "") || menu.querySelector('[data-testid*="log-out" i], [data-testid*="logout" i]'))) ?? null;
   }
-  var conversationLinks = (id) => [...document.querySelectorAll(Sel2.conversationLink)].filter((link) => !link.closest("[data-bloom]") && conversationIdFromHref2(link.href) === id);
+  var conversationLinks = (id) => [...document.querySelectorAll(Sel2.conversationLink)].filter((link) => !link.closest("[data-bloom]") && sameConversationId2(conversationIdFromHref2(link.href), id));
   function sidebarTitle(id) {
     const link = conversationLinks(id).find((a3) => normalizeText(a3.textContent ?? ""));
     return link ? normalizeText(link.textContent ?? "") : null;
+  }
+  var HOME_SELECTORS = [
+    '[data-testid="create-new-chat-button"]',
+    '[aria-label="New chat" i]',
+    '[aria-label="新聊天"]',
+    '[data-sidebar-destination="builtin:home"]'
+  ].join(", ");
+  var PROJECT_NEW_CHAT = /start new chat in/i;
+  var NEW_CHAT_LABEL = /^(?:new chat|新聊天)$/i;
+  function officialHomeControls() {
+    const seen2 = /* @__PURE__ */ new Set();
+    const out = [];
+    const add = (el) => {
+      if (!el || seen2.has(el) || el.closest("[data-bloom], [data-app-action-sidebar-project-row]")) return;
+      const label = `${el.getAttribute("aria-label") ?? ""} ${el.textContent ?? ""}`;
+      if (PROJECT_NEW_CHAT.test(label)) return;
+      seen2.add(el);
+      out.push(el);
+    };
+    for (const el of document.querySelectorAll(HOME_SELECTORS)) add(el);
+    for (const el of document.querySelectorAll("nav a[href], a[href='/']")) {
+      try {
+        const url = new URL(el.href, location.origin);
+        if (url.origin === location.origin && url.pathname === "/") add(el);
+      } catch {
+      }
+    }
+    for (const el of document.querySelectorAll("button, [role='button']")) {
+      if (NEW_CHAT_LABEL.test(normalizeText(el.textContent ?? ""))) add(el);
+    }
+    const visible2 = out.filter(isVisible);
+    return visible2.length ? visible2 : out;
+  }
+  var bareConversationId3 = (value) => value.replace(/^local:/, "").split(":").at(-1) ?? value;
+  function openConversation(id) {
+    const link = conversationLinks(id)[0];
+    if (link) {
+      link.click();
+      return true;
+    }
+    if (isAppProtocol()) return false;
+    location.assign(`/c/${bareConversationId3(id)}`);
+    return true;
+  }
+  function openHome() {
+    const control = officialHomeControls()[0];
+    if (control) {
+      control.click();
+      return true;
+    }
+    if (isAppProtocol()) return false;
+    location.assign("/");
+    return true;
   }
   function projectName(href) {
     const slug = new URL(href, location.origin).pathname.match(PROJECT_PATH)?.[1];
@@ -5686,14 +5760,114 @@ ${key}`;
   function accountMenu2() {
     return profileChips2().map(openedMenu2).find((menu) => menu != null) ?? queryAll('[role="menu"]').find((menu) => !menu.closest("[data-bloom]") && /log ?out|sign out|退出/i.test(menu.textContent ?? "")) ?? null;
   }
-  var conversationLinks2 = (id) => queryAll(Sel.threadRow).filter((row3) => row3.getAttribute("data-app-action-sidebar-thread-id") === id);
+  var conversationLinks2 = (id) => queryAll(Sel.threadRow).filter((row3) => sameConversationId(row3.getAttribute("data-app-action-sidebar-thread-id"), id));
   function sidebarTitle2(id) {
-    const row3 = conversationLinks2(id)[0] ?? queryAll(Sel.threadRow).find((row4) => {
-      const value = row4.getAttribute("data-app-action-sidebar-thread-id") ?? "";
-      return value.endsWith(id) || id.endsWith(value.replace(/^local:/, ""));
-    });
+    const row3 = conversationLinks2(id)[0];
     const title = row3?.getAttribute("data-app-action-sidebar-thread-title") ?? normalizeText(row3?.textContent ?? "");
     return title || null;
+  }
+  var SHOW_SIDEBAR = [
+    'button[aria-label="Show sidebar" i]',
+    'button[aria-label="Open sidebar" i]',
+    'button[aria-label="显示侧栏" i]',
+    'button[aria-label="打开侧栏" i]',
+    'button[aria-label="顯示側欄" i]',
+    'button[aria-label="打開側欄" i]'
+  ].join(", ");
+  var HOME_SELECTORS2 = [
+    '[data-testid="create-new-chat-button"]',
+    '[aria-label="New chat" i]',
+    '[aria-label="新聊天"]',
+    '[data-sidebar-destination="builtin:home"]'
+  ].join(", ");
+  var PROJECT_NEW_CHAT2 = /start new chat in/i;
+  var NEW_CHAT_LABEL2 = /^(?:new chat|新聊天)$/i;
+  var pendingNav = null;
+  function cancelPendingNav() {
+    if (!pendingNav) return;
+    pendingNav.observer.disconnect();
+    clearTimeout(pendingNav.timeout);
+    pendingNav = null;
+  }
+  function clickIfPresent(el) {
+    if (!el) return false;
+    el.click();
+    return true;
+  }
+  function revealSidebar() {
+    const button2 = queryAll(SHOW_SIDEBAR).find((el) => !el.closest("[data-bloom]"));
+    return clickIfPresent(button2);
+  }
+  function isHardNavAnchor(el) {
+    if (!(el instanceof HTMLAnchorElement)) return false;
+    try {
+      const url = new URL(el.href, location.origin);
+      if (url.origin !== location.origin) return false;
+      return url.pathname === "/" || url.pathname === "/index.html" || url.pathname.startsWith("/c/");
+    } catch {
+      return false;
+    }
+  }
+  function officialHomeControls2() {
+    const seen2 = /* @__PURE__ */ new Set();
+    const out = [];
+    const add = (el) => {
+      if (!el || seen2.has(el) || el.closest("[data-bloom], [data-app-action-sidebar-project-row]")) return;
+      if (isHardNavAnchor(el)) return;
+      const label = `${el.getAttribute("aria-label") ?? ""} ${el.textContent ?? ""}`;
+      if (PROJECT_NEW_CHAT2.test(label)) return;
+      seen2.add(el);
+      out.push(el);
+    };
+    for (const el of queryAll(HOME_SELECTORS2)) add(el);
+    for (const el of queryAll("button, [role='button']")) {
+      if (NEW_CHAT_LABEL2.test(normalizeText(el.textContent ?? ""))) add(el);
+    }
+    const visible2 = out.filter(isVisible);
+    return visible2.length ? visible2 : out;
+  }
+  function whenAvailable(tryOpen, ms = 2e3) {
+    if (tryOpen()) return true;
+    cancelPendingNav();
+    const observer = new MutationObserver(() => {
+      if (tryOpen()) cancelPendingNav();
+    });
+    if (document.body) {
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["data-app-action-sidebar-thread-id", "data-sidebar-destination", "aria-label"]
+      });
+    }
+    pendingNav = { observer, timeout: window.setTimeout(cancelPendingNav, ms) };
+    return false;
+  }
+  function openConversation2(id) {
+    const tryOpen = () => clickIfPresent(conversationLinks2(id)[0]);
+    if (tryOpen()) {
+      cancelPendingNav();
+      return true;
+    }
+    revealSidebar();
+    if (tryOpen()) {
+      cancelPendingNav();
+      return true;
+    }
+    return whenAvailable(tryOpen);
+  }
+  function openHome2() {
+    const tryOpen = () => clickIfPresent(officialHomeControls2()[0]);
+    if (tryOpen()) {
+      cancelPendingNav();
+      return true;
+    }
+    revealSidebar();
+    if (tryOpen()) {
+      cancelPendingNav();
+      return true;
+    }
+    return whenAvailable(tryOpen);
   }
   function projectName2(_href) {
     return null;
@@ -6219,6 +6393,7 @@ ${key}`;
   var isHomePath3 = bridgeValue(() => impl6().isHomePath, isHomePath2);
   var isProjectHome3 = bridgeValue(() => impl6().isProjectHome, isProjectHome2);
   var isTemporaryChat3 = bridgeValue(() => impl6().isTemporaryChat, isTemporaryChat2);
+  var sameConversationId3 = bridgeValue(() => impl6().sameConversationId, sameConversationId2);
 
   var impl7 = () => pickHost(selectors_exports2, selectors_exports);
   var Sel3 = bridgeValue(() => impl7().Sel, Sel2);
@@ -7695,6 +7870,8 @@ ${draft}`.trim());
   var projectName3 = bridgeValue(() => impl10().projectName, projectName);
   var profileChips3 = bridgeValue(() => impl10().profileChips, profileChips);
   var conversationLinks3 = bridgeValue(() => impl10().conversationLinks, conversationLinks);
+  var openConversation3 = bridgeValue(() => impl10().openConversation, openConversation);
+  var openHome3 = bridgeValue(() => impl10().openHome, openHome);
 
   var KEY = "complete-toast";
   var MS_PER_SECOND = 1e3;
@@ -7705,9 +7882,7 @@ ${draft}`.trim());
   var shownId = null;
   var unsubscribers3 = [];
   function open(id) {
-    const link = conversationLinks3(id)[0];
-    if (link) link.click();
-    else location.assign(`/c/${id}`);
+    openConversation3(id);
   }
   function show2(id) {
     shownId = id;
@@ -9968,9 +10143,25 @@ ${styles_css_default3}`,
   var panel = null;
   var items = [];
   var selected = 0;
+  function livePanel() {
+    if (panel && !panel.isConnected) panel = null;
+    return panel;
+  }
   var controller6;
   var unsubscribers9 = [];
   var currentKey = () => isTemporaryChat3() ? null : currentConversationId3() ?? (isHomePath3() ? HOME : null);
+  function sameKey(a3, b3) {
+    if (a3 === b3) return true;
+    if (a3 === HOME || b3 === HOME) return false;
+    return sameConversationId3(a3, b3);
+  }
+  function compactVisits(visits) {
+    const out = [];
+    for (const key of visits) {
+      if (!out.some((existing) => sameKey(existing, key))) out.push(key);
+    }
+    return out.slice(0, MAX_VISITS);
+  }
   function prune2(record2, keep) {
     return Object.fromEntries(Object.entries(record2).filter(([id]) => keep.has(id)));
   }
@@ -9982,49 +10173,53 @@ ${styles_css_default3}`,
   }
   function visit(key) {
     if (!key) return;
-    const visits = [key, ...settings17.store.visits.filter((item) => item !== key)].slice(0, MAX_VISITS);
+    const visits = [key, ...settings17.store.visits.filter((item) => !sameKey(item, key))].slice(0, MAX_VISITS);
     const keep = new Set(visits);
     settings17.store.visits = visits;
     if (Object.keys(settings17.store.previews).some((id) => !keep.has(id))) settings17.store.previews = prune2(settings17.store.previews, keep);
     if (Object.keys(settings17.store.titles).some((id) => !keep.has(id))) settings17.store.titles = prune2(settings17.store.titles, keep);
     if (key !== HOME) remember3(key);
   }
+  function dropRecords(record2, id) {
+    return Object.fromEntries(Object.entries(record2).filter(([key]) => !sameKey(key, id)));
+  }
   function forget3(id) {
-    if (!settings17.store.visits.includes(id)) return;
-    const { [id]: _title, ...titles } = settings17.store.titles;
-    const { [id]: _preview, ...previews } = settings17.store.previews;
-    const { [id]: _project, ...projects } = settings17.store.projects;
-    settings17.store.visits = settings17.store.visits.filter((key) => key !== id);
-    settings17.store.titles = titles;
-    settings17.store.previews = previews;
-    settings17.store.projects = projects;
+    if (!settings17.store.visits.some((key) => sameKey(key, id))) return;
+    settings17.store.visits = settings17.store.visits.filter((key) => !sameKey(key, id));
+    settings17.store.titles = dropRecords(settings17.store.titles, id);
+    settings17.store.previews = dropRecords(settings17.store.previews, id);
+    settings17.store.projects = dropRecords(settings17.store.projects, id);
+  }
+  function visitKey(id) {
+    return settings17.store.visits.find((key) => sameKey(key, id)) ?? id;
   }
   function capturePreview(id) {
-    if (!id || !settings17.store.visits.includes(id)) return;
+    if (!id || !settings17.store.visits.some((key2) => sameKey(key2, id))) return;
+    const key = visitKey(id);
     const preview = {};
-    const chain = conversationData3(id)?.chain ?? [];
+    const chain = conversationData3(id)?.chain ?? conversationData3(key)?.chain ?? [];
     for (const message of chain) preview[message.role] = truncate(chainSummary3(message), PREVIEW_CHARS);
-    if (id === currentConversationId3()) {
+    if (sameConversationId3(id, currentConversationId3())) {
       for (const turn of listTurns3()) {
         const summary = turnSummary3(turn);
         if (summary) preview[turn.role] = truncate(summary, PREVIEW_CHARS);
       }
     }
-    const previous2 = settings17.store.previews[id];
+    const previous2 = settings17.store.previews[key];
     if (!preview.user && !preview.assistant) return;
     if (previous2?.user === preview.user && previous2?.assistant === preview.assistant) return;
-    settings17.store.previews = { ...settings17.store.previews, [id]: preview };
+    settings17.store.previews = { ...settings17.store.previews, [key]: preview };
   }
   function candidates() {
     const limit = Number(settings17.store.maxRecent);
-    return settings17.store.visits.filter((key) => key !== HOME || settings17.store.includeHome).slice(0, limit);
+    return compactVisits(settings17.store.visits).filter((key) => key !== HOME || settings17.store.includeHome).slice(0, limit);
   }
   function go(key) {
     close();
-    if (key === currentKey()) return;
-    const link = key === HOME ? document.querySelector('[data-testid="create-new-chat-button"], nav a[href="/"], [data-sidebar-destination="builtin:home"]') : conversationLinks3(key)[0];
-    if (link) link.click();
-    else location.assign(key === HOME ? "/" : `/c/${key}`);
+    const current5 = currentKey();
+    if (current5 && sameKey(key, current5)) return;
+    if (key === HOME) openHome3();
+    else openConversation3(key);
   }
   function thumb(key) {
     const preview = key === HOME ? null : settings17.store.previews[key];
@@ -10058,7 +10253,7 @@ ${styles_css_default3}`,
     );
   }
   function pick() {
-    if (items.length) go(items[selected]);
+    if (livePanel() && items.length) go(items[selected]);
     else close();
   }
   function select2(index) {
@@ -10070,7 +10265,7 @@ ${styles_css_default3}`,
     capturePreview(currentConversationId3());
     const current5 = currentKey();
     items = candidates();
-    if (current5) items = [current5, ...items.filter((key) => key !== current5)].slice(0, Number(settings17.store.maxRecent));
+    if (current5) items = [current5, ...items.filter((key) => !sameKey(key, current5))].slice(0, Number(settings17.store.maxRecent));
     selected = items.length > 1 ? 1 : 0;
     const list2 = items.length ? h4("div", { class: cl11("list"), attrs: { "role": "listbox", "aria-label": "Recent chats" } }, ...items.map(card2)) : h4("div", { class: cl11("empty"), text: "Open a few chats, then hold Ctrl+` to switch." });
     list2.style.setProperty("--bloom-recent-count", String(items.length));
@@ -10090,11 +10285,11 @@ ${styles_css_default3}`,
     if (event.ctrlKey && !event.altKey && !event.metaKey && isTrigger(event)) {
       event.preventDefault();
       event.stopPropagation();
-      if (!panel) open2();
+      if (!livePanel()) open2();
       else select2(selected + (event.shiftKey ? -1 : 1));
       return;
     }
-    if (!panel) return;
+    if (!livePanel()) return;
     const handled2 = {
       Escape: close,
       Enter: pick,
@@ -10110,7 +10305,15 @@ ${styles_css_default3}`,
     action();
   }
   function onKeyup(event) {
-    if (panel && event.key === "Control") pick();
+    if (event.ctrlKey && !event.altKey && !event.metaKey && isTrigger(event)) {
+      if (!livePanel()) {
+        event.preventDefault();
+        event.stopPropagation();
+        open2();
+      }
+      return;
+    }
+    if (livePanel() && event.key === "Control") pick();
   }
   var recentTopics_default = definePlugin({
     name: "RecentTopics",
@@ -10134,14 +10337,15 @@ ${styles_css_default3}`,
           visit(currentKey());
         }),
         network3.on("conversation", ({ id }) => {
-          if (settings17.store.visits.includes(id)) remember3(id);
+          if (settings17.store.visits.some((key) => sameKey(key, id))) remember3(id);
           capturePreview(id);
         }),
         network3.on("conversation-missing", ({ id }) => forget3(id))
       ];
       const { visits, titles, previews } = settings17.store;
-      const stale = visits.filter((key) => key !== HOME && (key.startsWith("local-") || !(titles[key] || previews[key])));
-      if (stale.length) settings17.store.visits = visits.filter((key) => !stale.includes(key));
+      const stale = new Set(visits.filter((key) => key !== HOME && (key.startsWith("local-") || !(titles[key] || previews[key]))));
+      const next = compactVisits(visits.filter((key) => !stale.has(key)));
+      if (next.length !== visits.length || next.some((key, index) => key !== visits[index])) settings17.store.visits = next;
       visit(currentKey());
     },
     stop() {
@@ -10686,10 +10890,10 @@ ${styles_css_default3}`,
     if (!Array.isArray(value)) return [];
     return value.filter((item) => isRecord(item) && typeof item.conversationId === "string" && typeof item.messageId === "string" && (item.role === "user" || item.role === "assistant") && typeof item.snippet === "string" && typeof item.starredAt === "number");
   }
-  var bareConversationId2 = (value) => value.replace(/^local:/, "").split(":").at(-1) ?? value;
+  var bareConversationId4 = (value) => value.replace(/^local:/, "").split(":").at(-1) ?? value;
   function sameConversation2(a3, b3) {
     if (a3 === b3) return true;
-    return a3.endsWith(b3) || b3.endsWith(a3.replace(/^local:/, "")) || bareConversationId2(a3) === bareConversationId2(b3);
+    return a3.endsWith(b3) || b3.endsWith(a3.replace(/^local:/, "")) || bareConversationId4(a3) === bareConversationId4(b3);
   }
   function mine() {
     const id = currentConversationId3();

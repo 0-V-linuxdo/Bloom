@@ -9,7 +9,7 @@ import { definePluginSettings } from "#api/Settings";
 import { conversationTitle } from "#host/conversation";
 import { generation } from "#host/generation";
 import { onRouteChange } from "#host/route";
-import { conversationLinks } from "#host/sidebar";
+import { openConversation } from "#host/sidebar";
 import definePlugin, { OptionType } from "#utils/types";
 
 const KEY = "complete-toast";
@@ -24,9 +24,7 @@ let shownId: string | null = null;
 let unsubscribers: (() => void)[] = [];
 
 function open(id: string) {
-    const link = conversationLinks(id)[0];
-    if (link) link.click();
-    else location.assign(`/c/${id}`);
+    openConversation(id);
 }
 
 function show(id: string) {
