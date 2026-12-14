@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bloom++
 // @namespace    https://github.com/0-V-linuxdo/Bloom
-// @version      2.1.6
+// @version      2.1.7
 // @description  Void++-style plugin host for chatgpt.com. Tab favicon, input history, recent chats, reply notify, next-prompt queue, Recents status, wider thread, thread outline, message times, streamer blur, custom home greeting, custom sidebar identity, hide Share, Dictation, sidebar name, Download apps, upgrade CTAs, and ads.
 // @author       0-V-linuxdo & Bloom contributors
 // @homepageURL  https://github.com/0-V-linuxdo/Bloom
@@ -1744,7 +1744,7 @@ Public License instead of this License.  But first, please read
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "2.1.6" : "0.0.0";
+  var VERSION = true ? "2.1.7" : "0.0.0";
   var IS_DEV = true ? false : false;
   var BUILD_TYPE = IS_DEV ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -2464,7 +2464,7 @@ ${key}`;
     while (!isHostReady2() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, HYDRATION_POLL_MS2));
   }
 
-  var PACKAGE_VERSION = "2.1.6";
+  var PACKAGE_VERSION = "2.1.7";
   function isAppProtocol() {
     try {
       return typeof location !== "undefined" && location.protocol === "app:";
@@ -2672,31 +2672,70 @@ ${key}`;
   var watchers = /* @__PURE__ */ new Set();
   var pending = [];
   var bodyObserver;
+  var observedBody = null;
+  var bodyWaiter;
+  function notifyWatchers(list2, batch) {
+    for (const watcher of list2) {
+      try {
+        watcher(batch);
+      } catch (e3) {
+        logger4.error("Body watcher failed", e3);
+      }
+    }
+  }
   var flushWatchers = frameScheduler(() => {
     const batch = pending;
     pending = [];
-    for (const watcher of watchers) watcher(batch);
+    notifyWatchers([...watchers], batch);
   });
+  function attachBodyObserver() {
+    if (!watchers.size) return false;
+    const { body } = document;
+    if (bodyObserver && observedBody === body && body?.isConnected) return true;
+    bodyObserver?.disconnect();
+    bodyObserver = void 0;
+    observedBody = null;
+    if (!body) return false;
+    const observer = new MutationObserver((mutations) => {
+      pending.push(...mutations);
+      flushWatchers();
+    });
+    observer.observe(body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["inert", "src", "aria-busy", "data-testid", "aria-label", "data-state", "hidden"]
+    });
+    bodyObserver = observer;
+    observedBody = body;
+    return true;
+  }
+  function waitForBody() {
+    if (bodyWaiter || bodyObserver) return;
+    bodyWaiter = new MutationObserver(() => {
+      if (!document.body) return;
+      bodyWaiter?.disconnect();
+      bodyWaiter = void 0;
+      if (!attachBodyObserver()) return;
+      notifyWatchers([...watchers], []);
+    });
+    bodyWaiter.observe(document, { childList: true, subtree: true });
+  }
   function watchBody(watcher) {
     watchers.add(watcher);
-    if (!bodyObserver) {
-      bodyObserver = new MutationObserver((mutations) => {
-        pending.push(...mutations);
-        flushWatchers();
-      });
-      bodyObserver.observe(document.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["inert", "src", "aria-busy", "data-testid", "aria-label", "data-state", "hidden"]
-      });
+    if (attachBodyObserver()) {
+      watcher([]);
+    } else {
+      waitForBody();
     }
-    watcher([]);
     return () => {
       watchers.delete(watcher);
       if (watchers.size) return;
+      bodyWaiter?.disconnect();
+      bodyWaiter = void 0;
       bodyObserver?.disconnect();
       bodyObserver = void 0;
+      observedBody = null;
       pending = [];
     };
   }
@@ -3623,7 +3662,7 @@ ${key}`;
     "ChatStateFavicons": 1795964484e3,
     "Cleaner": 1795964484e3,
     "CompleteToast": 1796224949e3,
-    "ComposerOpacity": 1796126094e3,
+    "ComposerOpacity": 1797227702e3,
     "Continue": 1795964484e3,
     "CustomSidebarIdentity": 1795964484e3,
     "GreetingCustomizer": 1795964484e3,
@@ -3637,7 +3676,7 @@ ${key}`;
     "RecentTopics": 1796224949e3,
     "ResponseNotification": 1795964484e3,
     "Settings": 1795964484e3,
-    "SidebarIdentityOpacity": 1796126094e3,
+    "SidebarIdentityOpacity": 1797227702e3,
     "SidebarOpacity": 1796126094e3,
     "StarChats": 1795964484e3,
     "StreamerMode": 1795964484e3,

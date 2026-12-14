@@ -88,33 +88,75 @@ type Watcher = (mutations: MutationRecord[]) => void;
 const watchers = new Set<Watcher>();
 let pending: MutationRecord[] = [];
 let bodyObserver: MutationObserver | undefined;
+let observedBody: HTMLElement | null = null;
+let bodyWaiter: MutationObserver | undefined;
+
+function notifyWatchers(list: Iterable<Watcher>, batch: MutationRecord[]) {
+    for (const watcher of list) {
+        try {
+            watcher(batch);
+        } catch (e) {
+            logger.error("Body watcher failed", e);
+        }
+    }
+}
 
 const flushWatchers = frameScheduler(() => {
     const batch = pending;
     pending = [];
-    for (const watcher of watchers) watcher(batch);
+    notifyWatchers([...watchers], batch);
 });
+
+function attachBodyObserver() {
+    if (!watchers.size) return false;
+    const { body } = document;
+    if (bodyObserver && observedBody === body && body?.isConnected) return true;
+    bodyObserver?.disconnect();
+    bodyObserver = undefined;
+    observedBody = null;
+    if (!body) return false;
+    const observer = new MutationObserver(mutations => {
+        pending.push(...mutations);
+        flushWatchers();
+    });
+    observer.observe(body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["inert", "src", "aria-busy", "data-testid", "aria-label", "data-state", "hidden"],
+    });
+    bodyObserver = observer;
+    observedBody = body;
+    return true;
+}
+
+function waitForBody() {
+    if (bodyWaiter || bodyObserver) return;
+    bodyWaiter = new MutationObserver(() => {
+        if (!document.body) return;
+        bodyWaiter?.disconnect();
+        bodyWaiter = undefined;
+        if (!attachBodyObserver()) return;
+        notifyWatchers([...watchers], []);
+    });
+    bodyWaiter.observe(document, { childList: true, subtree: true });
+}
 
 export function watchBody(watcher: Watcher) {
     watchers.add(watcher);
-    if (!bodyObserver) {
-        bodyObserver = new MutationObserver(mutations => {
-            pending.push(...mutations);
-            flushWatchers();
-        });
-        bodyObserver.observe(document.body, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ["inert", "src", "aria-busy", "data-testid", "aria-label", "data-state", "hidden"],
-        });
+    if (attachBodyObserver()) {
+        watcher([]);
+    } else {
+        waitForBody();
     }
-    watcher([]);
     return () => {
         watchers.delete(watcher);
         if (watchers.size) return;
+        bodyWaiter?.disconnect();
+        bodyWaiter = undefined;
         bodyObserver?.disconnect();
         bodyObserver = undefined;
+        observedBody = null;
         pending = [];
     };
 }
