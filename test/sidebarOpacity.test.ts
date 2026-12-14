@@ -214,6 +214,38 @@ describe("SidebarIdentityOpacity", () => {
         expect(unfaded("thread-main")).toBe(true);
     });
 
+    test("does not fade an official Update available button stacked in the rail account slot", () => {
+        mount(`<div id="root">
+  <nav data-app-navigation-rail aria-label="App navigation" id="icon-rail">
+    <div class="relative shrink-0 w-9" id="account-slot">
+      <button type="button" aria-label="Update available" id="update-btn">U</button>
+      <div class="flex min-w-0 flex-1 justify-center" id="account-btn-wrap">
+        <button type="button" aria-label="Open profile menu" aria-haspopup="menu" id="profile-btn">P</button>
+      </div>
+    </div>
+  </nav>
+</div>`);
+        writeSetting("SidebarIdentityOpacity", "opacity", 50);
+        markIdentityRows();
+        apply(identityCss(), "test-identity");
+        const slot = document.getElementById("account-slot");
+        const wrap = document.getElementById("account-btn-wrap");
+        const update = document.getElementById("update-btn");
+        const profile = document.getElementById("profile-btn");
+        expect(slot?.getAttribute("data-bloom-identity-row")).toBeNull();
+        expect(wrap?.getAttribute("data-bloom-identity-row")).toBe("slot");
+        expect(opacityOf("account-slot")).not.toBe("0.5");
+        expect(unfaded("account-slot")).toBe(true);
+        expect(unfaded("update-btn")).toBe(true);
+        expect(effectiveOpacity(update)).toBe(1);
+        expect(opacityOf("account-btn-wrap")).toBe("0.5");
+        expect(effectiveOpacity(profile)).toBe(0.5);
+        update!.setAttribute("aria-label", "有可用更新");
+        markIdentityRows();
+        expect(slot?.getAttribute("data-bloom-identity-row")).toBeNull();
+        expect(wrap?.getAttribute("data-bloom-identity-row")).toBe("slot");
+    });
+
     test("keeps the Work expanded list unfaded and only dims the account footer", () => {
         mount(OFFICIAL_WORK_SHELL);
         writeSetting("SidebarIdentityOpacity", "opacity", 50);

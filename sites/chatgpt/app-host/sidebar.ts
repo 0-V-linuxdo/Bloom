@@ -53,6 +53,10 @@ function railMounts(): SidebarMount[] {
             insert: (node: HTMLElement) => {
                 if (host.parentElement === rail) {
                     if (node.parentElement !== rail || node.nextElementSibling !== host) host.before(node);
+                    // Official may stack "Update available" above the avatar in
+                    // this slot; a fixed 2.75rem lands on that button. ResizeObserver
+                    // keeps the entry above the stack when that button appears or leaves.
+                    watchRailStack(node, host);
                     return;
                 }
                 if (node.parentElement !== rail) rail.append(node);
@@ -78,6 +82,27 @@ function conversationMounts(): SidebarMount[] {
             },
         }];
     });
+}
+
+
+const railStackObservers = new WeakMap<HTMLElement, ResizeObserver>();
+
+function placeRailEntry(node: HTMLElement, host: HTMLElement) {
+    const height = host.offsetHeight;
+    // 0 during first paint: keep the CSS 2.75rem avatar-only fallback.
+    if (height > 0) node.style.bottom = `${height}px`;
+    else node.style.removeProperty("bottom");
+}
+
+function watchRailStack(node: HTMLElement, host: HTMLElement) {
+    placeRailEntry(node, host);
+    if (typeof ResizeObserver === "undefined" || railStackObservers.has(host)) return;
+    const observer = new ResizeObserver(() => {
+        const entry = host.previousElementSibling;
+        if (entry instanceof HTMLElement && entry.matches("[data-bloom=entry]")) placeRailEntry(entry, host);
+    });
+    railStackObservers.set(host, observer);
+    observer.observe(host);
 }
 
 export function sidebarMounts(): SidebarMount[] {

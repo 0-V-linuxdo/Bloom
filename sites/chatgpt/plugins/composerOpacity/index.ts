@@ -15,7 +15,7 @@ const LAYOUT_ROOT = '[class*="ComposerLayoutRoot"]';
 const LEGACY_PILL = '[class*="corner-superellipse"], [class*="bg-token-bg-primary"], [class*="bg-token-main-surface"], [class*="shadow-short"]';
 const PILL = `:is(${FORM}) ${LAYOUT_BODY}, :is(${FORM}):not(:has(${LAYOUT_BODY})) ${LAYOUT_ROOT}, :is(${FORM}):not(:has(${LAYOUT_BODY})):not(:has(${LAYOUT_ROOT})) :is(${LEGACY_PILL})`;
 const SLAB = '#thread-bottom-container, #thread-bottom, :has(> form textarea[name="prompt"])';
-const FADE = '#thread-bottom-container::after, #thread-bottom::after, [class*="content-fade"]';
+const FADE = "#thread-bottom-container::after, #thread-bottom::after, .content-fade";
 const FILL = "var(--composer-layout-surface-background, var(--color-bg-primary, var(--bg-primary, var(--main-surface-primary, Canvas))))";
 const APP_FILL = "var(--color-background-composer-surface, var(--composer-background-color, var(--color-bg-primary, Canvas)))";
 const MARK = "composer-fill";
@@ -36,7 +36,7 @@ function css() {
     const paint = `background-color:color-mix(in srgb, ${FILL} ${opacity}%, transparent)!important;background-image:none!important;backdrop-filter:blur(${blur}px)!important;-webkit-backdrop-filter:blur(${blur}px)!important`;
     const bareRoot = "background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:clip!important";
     return `:is(${SLAB}), :is(${FORM}){${clear}}`
-        + `:is(${FADE}){display:none!important}`
+        + `${FADE}{display:none!important}`
         + `${PILL}{${paint}}`
         + `:is(${FORM}):has(${LAYOUT_BODY}) ${LAYOUT_ROOT}{${bareRoot}}`
         + `:is(${FORM}) :is(${Sel.composerInput}){background-color:transparent!important}`;

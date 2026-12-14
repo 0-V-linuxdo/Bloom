@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bloom++ (ChatGPT app)
 // @namespace    https://github.com/0-V-linuxdo/Bloom
-// @version      2.1.5
+// @version      2.1.6
 // @description  Bloom++ host for the official ChatGPT macOS app. Injected over loopback CDP; not a web userscript.
 // @author       0-V-linuxdo & Bloom contributors
 // @homepageURL  https://github.com/0-V-linuxdo/Bloom
@@ -1714,7 +1714,7 @@ Public License instead of this License.  But first, please read
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "2.1.5" : "0.0.0";
+  var VERSION = true ? "2.1.6" : "0.0.0";
   var IS_DEV = true ? false : false;
   var BUILD_TYPE = IS_DEV ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -2427,7 +2427,7 @@ ${key}`;
     while (!isHostReady2() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, HYDRATION_POLL_MS2));
   }
 
-  var PACKAGE_VERSION = "2.1.5";
+  var PACKAGE_VERSION = "2.1.6";
   function isAppProtocol() {
     try {
       return typeof location !== "undefined" && location.protocol === "app:";
@@ -3631,7 +3631,7 @@ ${key}`;
     "BetterQuotes": 1796126094e3,
     "ChatStateFavicons": 1795964484e3,
     "Cleaner": 1795964484e3,
-    "CompleteToast": 1795964484e3,
+    "CompleteToast": 1796224949e3,
     "ComposerOpacity": 1796126094e3,
     "Continue": 1795964484e3,
     "CustomSidebarIdentity": 1795964484e3,
@@ -3643,7 +3643,7 @@ ${key}`;
     "NoSidebarIdentity": 1795964484e3,
     "NoSidebarNewChat": 1795964484e3,
     "PromptQueue": 1795964484e3,
-    "RecentTopics": 1795964484e3,
+    "RecentTopics": 1796224949e3,
     "ResponseNotification": 1795964484e3,
     "Settings": 1795964484e3,
     "SidebarIdentityOpacity": 1796126094e3,
@@ -5674,6 +5674,7 @@ ${key}`;
         insert: (node) => {
           if (host2.parentElement === rail) {
             if (node.parentElement !== rail || node.nextElementSibling !== host2) host2.before(node);
+            watchRailStack(node, host2);
             return;
           }
           if (node.parentElement !== rail) rail.append(node);
@@ -5698,6 +5699,22 @@ ${key}`;
         }
       }];
     });
+  }
+  var railStackObservers = /* @__PURE__ */ new WeakMap();
+  function placeRailEntry(node, host2) {
+    const height = host2.offsetHeight;
+    if (height > 0) node.style.bottom = `${height}px`;
+    else node.style.removeProperty("bottom");
+  }
+  function watchRailStack(node, host2) {
+    placeRailEntry(node, host2);
+    if (typeof ResizeObserver === "undefined" || railStackObservers.has(host2)) return;
+    const observer = new ResizeObserver(() => {
+      const entry2 = host2.previousElementSibling;
+      if (entry2 instanceof HTMLElement && entry2.matches("[data-bloom=entry]")) placeRailEntry(entry2, host2);
+    });
+    railStackObservers.set(host2, observer);
+    observer.observe(host2);
   }
   function sidebarMounts2() {
     const onRail = railMounts();
@@ -7539,7 +7556,7 @@ ${draft}`.trim());
   var LEGACY_PILL = '[class*="corner-superellipse"], [class*="bg-token-bg-primary"], [class*="bg-token-main-surface"], [class*="shadow-short"]';
   var PILL = `:is(${FORM}) ${LAYOUT_BODY}, :is(${FORM}):not(:has(${LAYOUT_BODY})) ${LAYOUT_ROOT}, :is(${FORM}):not(:has(${LAYOUT_BODY})):not(:has(${LAYOUT_ROOT})) :is(${LEGACY_PILL})`;
   var SLAB = '#thread-bottom-container, #thread-bottom, :has(> form textarea[name="prompt"])';
-  var FADE = '#thread-bottom-container::after, #thread-bottom::after, [class*="content-fade"]';
+  var FADE = "#thread-bottom-container::after, #thread-bottom::after, .content-fade";
   var FILL = "var(--composer-layout-surface-background, var(--color-bg-primary, var(--bg-primary, var(--main-surface-primary, Canvas))))";
   var APP_FILL = "var(--color-background-composer-surface, var(--composer-background-color, var(--color-bg-primary, Canvas)))";
   var MARK = "composer-fill";
@@ -7557,7 +7574,7 @@ ${draft}`.trim());
     const clear3 = "background-color:transparent!important;background-image:none!important;box-shadow:none!important";
     const paint = `background-color:color-mix(in srgb, ${FILL} ${opacity}%, transparent)!important;background-image:none!important;backdrop-filter:blur(${blur}px)!important;-webkit-backdrop-filter:blur(${blur}px)!important`;
     const bareRoot = "background-color:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:clip!important";
-    return `:is(${SLAB}), :is(${FORM}){${clear3}}:is(${FADE}){display:none!important}${PILL}{${paint}}:is(${FORM}):has(${LAYOUT_BODY}) ${LAYOUT_ROOT}{${bareRoot}}:is(${FORM}) :is(${Sel3.composerInput}){background-color:transparent!important}`;
+    return `:is(${SLAB}), :is(${FORM}){${clear3}}${FADE}{display:none!important}${PILL}{${paint}}:is(${FORM}):has(${LAYOUT_BODY}) ${LAYOUT_ROOT}{${bareRoot}}:is(${FORM}) :is(${Sel3.composerInput}){background-color:transparent!important}`;
   }
   function dropFills() {
     for (const node of document.querySelectorAll(`[data-bloom="${MARK}"]`)) node.remove();
@@ -9864,6 +9881,12 @@ ${styles_css_default3}`,
     onSettingsChange
   });
 
+  var APP_UPDATE = /update available|有可用更新|有更新可用|download (the )?update|install update|restart to (?:update|apply)|reload to (?:update|apply)/i;
+  function isOfficialAppUpdateControl(el) {
+    const hay = `${el.getAttribute("aria-label") || ""} ${el.getAttribute("title") || ""} ${el.innerText || ""}`;
+    return APP_UPDATE.test(hay);
+  }
+
   var APP_SHELL = "#app-shell-sidebar";
   var LEFT_PANEL = "aside.app-shell-left-panel";
   var OLD_SLIDEOVER = "#stage-slideover-sidebar";
@@ -9929,7 +9952,20 @@ ${styles_css_default3}`,
     if (rail) {
       let el2 = profile.parentElement;
       while (el2 && el2.parentElement !== rail) el2 = el2.parentElement;
-      return el2 ?? (profile instanceof HTMLElement ? profile : null);
+      const slot = el2 ?? (profile instanceof HTMLElement ? profile : null);
+      if (!slot) return null;
+      const updates = [...slot.querySelectorAll("button, a, [role='button']")].filter(isOfficialAppUpdateControl);
+      if (updates.length) {
+        let wrap2 = profile instanceof HTMLElement ? profile : null;
+        let cur = profile.parentElement;
+        while (cur && cur !== slot) {
+          if (updates.some((control) => cur.contains(control))) break;
+          wrap2 = cur;
+          cur = cur.parentElement;
+        }
+        return wrap2;
+      }
+      return slot;
     }
     let choice = profile instanceof HTMLElement ? profile : null;
     let el = profile.parentElement;
@@ -9946,7 +9982,7 @@ ${styles_css_default3}`,
     return !!(el.matches(`:is(${Sel3.sidebarScroll})`) || el.querySelector(`:is(${Sel3.sidebarScroll})`));
   }
   function rowKind(row2) {
-    return row2.parentElement?.matches(`:is(${Sel3.rail}, ${Sel3.oldRail})`) ? "slot" : "footer";
+    return row2.closest(`:is(${Sel3.rail}, ${Sel3.oldRail})`) ? "slot" : "footer";
   }
   var settings18 = definePluginSettings({
     opacity: { type: "slider" /* SLIDER */, description: "Opacity of the account row in the bottom-left of the sidebar. It returns to full opacity on hover.", min: 0, max: 100, default: 50, unit: "%" },

@@ -10,3 +10,4 @@ userscript/*.dev.*
 **/*.map
 sites/**/*.css.js
 package-lock.json
+.tmp-*/

@@ -14,7 +14,7 @@
  *   USPP_DIR=/path/to/pinned/UserscriptPP node scripts/build.mjs
  */
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -208,6 +208,8 @@ function buildOnce() {
     }
 
     invokeFramework(join(root, "sites/chatgpt-app"), out);
+    rmSync(join(out, "Bloom.meta.js"), { force: true });
+    rmSync(join(out, "Bloom.app.meta.js"), { force: true });
     const appFile = join(out, builtName("Bloom.app"));
     if (!existsSync(appFile)) throw new Error(`Framework did not write ${appFile}`);
     let app = rewriteHeader(readFileSync(appFile, "utf8"), appHeader());

@@ -221,6 +221,71 @@ describe("app sidebar", () => {
         expect(wrap?.childElementCount).toBe(1);
     });
 
+    test("sits the rail entry above an official Update available button in the account stack", () => {
+        mount(`<div data-app-navigation-rail>
+  <div class="relative shrink-0 w-9" id="account-slot">
+    <button aria-label="Update available" id="update-btn" class="size-9">U</button>
+    <div class="flex min-w-0 flex-1 justify-center">
+      <button aria-label="Open profile menu" aria-haspopup="menu">P</button>
+    </div>
+  </div>
+</div>`);
+        for (const rail of document.querySelectorAll<HTMLElement>("[data-app-navigation-rail]")) show(rail);
+        const slot = document.querySelector<HTMLElement>("#account-slot");
+        const update = document.querySelector<HTMLElement>("#update-btn");
+        const node = document.createElement("div");
+        node.setAttribute("data-bloom", "entry");
+        Object.defineProperty(slot!, "offsetHeight", { configurable: true, get: () => 88 });
+        sidebarMounts()[0].insert(node);
+        expect(node.parentElement).toBe(document.querySelector("[data-app-navigation-rail]"));
+        expect(node.nextElementSibling).toBe(slot);
+        expect(slot?.contains(node)).toBe(false);
+        expect(node.style.bottom).toBe("88px");
+        Object.defineProperty(slot!, "offsetHeight", { configurable: true, get: () => 36 });
+        sidebarMounts()[0].insert(node);
+        expect(node.style.bottom).toBe("36px");
+        update!.setAttribute("aria-label", "有可用更新");
+        Object.defineProperty(slot!, "offsetHeight", { configurable: true, get: () => 80 });
+        sidebarMounts()[0].insert(node);
+        expect(node.style.bottom).toBe("80px");
+        Object.defineProperty(slot!, "offsetHeight", { configurable: true, get: () => 0 });
+        sidebarMounts()[0].insert(node);
+        expect(node.style.bottom).toBe("");
+    });
+
+    test("moves the rail entry when the official account stack resizes", () => {
+        mount(`<div data-app-navigation-rail>
+  <div class="relative shrink-0 w-9" id="account-slot">
+    <button aria-label="Open profile menu" aria-haspopup="menu">P</button>
+  </div>
+</div>`);
+        for (const rail of document.querySelectorAll<HTMLElement>("[data-app-navigation-rail]")) show(rail);
+        const slot = document.querySelector<HTMLElement>("#account-slot");
+        const node = document.createElement("div");
+        node.setAttribute("data-bloom", "entry");
+        const fire: Array<() => void> = [];
+        const prev = globalThis.ResizeObserver;
+        globalThis.ResizeObserver = class {
+            constructor(cb: ResizeObserverCallback) {
+                fire.push(() => cb([] as unknown as ResizeObserverEntry[], this));
+            }
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+        } as typeof ResizeObserver;
+        try {
+            Object.defineProperty(slot!, "offsetHeight", { configurable: true, get: () => 40 });
+            sidebarMounts()[0].insert(node);
+            expect(node.style.bottom).toBe("40px");
+            Object.defineProperty(slot!, "offsetHeight", { configurable: true, get: () => 88 });
+            expect(fire.length).toBeGreaterThan(0);
+            fire[0]();
+            expect(node.style.bottom).toBe("88px");
+        } finally {
+            globalThis.ResizeObserver = prev;
+        }
+    });
+
     test("mounts an expanded entry above the profile on the conversation sidebar when the rail is absent", () => {
         mount(WORK_SHELL);
         const sidebar = document.querySelector<HTMLElement>("#app-shell-sidebar");

@@ -40,17 +40,9 @@ chatgpt.com hydrates with `hydrateRoot(document)`. These broke earlier versions:
 
 Live tests on chatgpt.com use the Instant model, never Pro. Pick Instant in the model picker before sending any test message.
 
-Live tests of `Bloom.app.user.js` in the ChatGPT desktop app run on GG's Mac through Cursor, started with `scripts/app-inject/ChatGPT-Bloom.command`. An agent that cannot reach the app ends each app change with a test brief GG can paste into Cursor. A check passes only on what a screenshot shows: computed styles, element sizes and synthetic CDP pointer events do not prove a visual fix. Hover checks need a real pointer, and every result is reported with before and after screenshots. Never call `Page.reload` on `app://`; it crashes the renderer. Dock launches of the official app are hooked by the user LaunchAgent `com.bloom.chatgpt-inject` (`scripts/app-inject/install-dock-hook.command`). It does not modify ChatGPT.app. A plain Dock open is quit with osascript and relaunched with the loopback CDP injector; an already-running plain session is left alone until the next launch. When the tests are done, quit ChatGPT with ⌘Q, then open it from the Dock (not with `open`, `ChatGPT-Bloom.command`, or `restart-chatgpt.applescript`) to confirm Bloom is attached.
+Live tests of `Bloom.app.user.js` run against the official `/Applications/ChatGPT.app` (never sideload or modify the app bundle). Verify desktop changes on a secondary test Mac first using a one-off `open -na` launch plus `scripts/app-inject/inject.mjs` (do not run `scripts/app-inject/ChatGPT-Bloom.command` there, as it installs the Dock LaunchAgent when absent), then stage the built file back to the primary Mac once the official window is idle. Use `BLOOM_SKIP_STAGE_APP=1` for verification builds so Application Support is not overwritten prematurely.
 
-Cursor sends every live test result itself to the Claude page open in GG's Helium browser, so GG never copies results by hand:
-
-1. Before sending, check that the tab's address contains `thread=cmsg_017AtTsdKbc17NcacDEzVS8s4DVWVm38mEEPKe8Q1fB6jy`. Otherwise open `https://claude.ai/code/project/chan_017AtTsdKbc17NcacDEzVS8s?thread=cmsg_017AtTsdKbc17NcacDEzVS8s4DVWVm38mEEPKe8Q1fB6jy` first. Never send to another thread or to the project chat.
-2. The first line is `Cursor live report: <version> <test name>`. Raw output such as JSON goes unchanged in a fenced code block.
-3. Past about 8000 characters, split into messages headed `(1/3)`, `(2/3)` and so on, cutting only between lines.
-4. Attach each screenshot as a PNG through the attachment button or by dropping it into the composer, with one line saying what it shows.
-5. Confirm every message appears in the thread and none is left unsent in the composer.
-
-When GG tells Cursor `继续`, Cursor opens that same thread, takes the four-backtick brief in Claude's latest reply, says in one line which brief it is about to run, runs it, and reports as above. It does not watch the thread or start a brief on its own.
+A check passes only on what a screenshot shows: computed styles, element sizes and synthetic CDP pointer events do not prove a visual fix. Hover checks need a real pointer, and every result is reported with before and after screenshots. Quit ChatGPT only with `osascript` or ⌘Q (never `kill`), and never call `Page.reload` on `app://` (it crashes the renderer). On the primary Mac, Dock launches of the official app are hooked by the user LaunchAgent `com.bloom.chatgpt-inject` (`scripts/app-inject/install-dock-hook.command`); a plain Dock open is quit with `osascript` and relaunched with the loopback CDP injector, while an already-running plain session is left alone until the next launch. When tests are done, quit ChatGPT cleanly and open it from the Dock (not with `open` or `ChatGPT-Bloom.command`) to confirm Bloom is attached.
 
 ## Checks before a push
 

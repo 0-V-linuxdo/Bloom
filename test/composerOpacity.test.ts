@@ -32,4 +32,13 @@ describe("ComposerOpacity", () => {
         expect(styles).not.toContain("composer-fill");
         expect(styles).not.toContain("position:absolute");
     });
+
+    test("web host hides only legacy fade rules without matching app-shell CSS variable classes", () => {
+        Object.assign(globalThis, { BLOOM_APP: false });
+        writeSetting("ComposerOpacity", "opacity", 40);
+        const styles = css();
+        expect(styles).toContain("#thread-bottom-container::after, #thread-bottom::after, .content-fade{display:none!important}");
+        expect(styles).not.toContain('content-fade"]');
+        expect(styles).not.toContain(":is(#thread-bottom-container::after");
+    });
 });

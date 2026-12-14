@@ -5,7 +5,7 @@ on:
     tags:
       - "v*"
     branches:
-      - main
+      - v2
 
 permissions:
   contents: write
@@ -48,9 +48,9 @@ jobs:
           cmp -s userscript/Bloom.user.js userscript/Bloom.update4.user.js
           cmp -s userscript/Bloom.user.js userscript/Bloom.update5.user.js
 
-      - name: Tag main when the version tag is missing
+      - name: Tag v2 when the version tag is missing
         id: tag
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/v2'
         run: |
           set -euo pipefail
           tag="${{ steps.ver.outputs.tag }}"
