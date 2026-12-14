@@ -99,4 +99,22 @@ describe("settings cards", () => {
         expect(backdrop!.getAttribute("popover")).toBe("manual");
         expect(backdrop!.matches(":popover-open")).toBe(true);
     });
+
+    test("settings modal panes keep symmetric right and bottom padding under overlay scrollbars", async () => {
+        const css = await Bun.file(new URL("../sites/chatgpt/plugins/settings/styles.css", import.meta.url)).text();
+        const block = (selector: string) => {
+            const escaped = selector.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+            return css.match(new RegExp(String.raw`${escaped}\s*\{([^}]*)\}`))?.[1] ?? "";
+        };
+
+        for (const selector of [".bloom-settings-tabs", ".bloom-settings-toolbar"]) {
+            expect(block(selector)).not.toContain("margin-inline-end: -");
+        }
+        for (const selector of [".bloom-settings-grid", ".bloom-settings-section"]) {
+            const body = block(selector);
+            expect(body).toContain("margin-inline-end: -1.25rem;");
+            expect(body).toContain("padding-inline-end: 1.25rem;");
+            expect(body).toContain("padding-block-end: 1.25rem;");
+        }
+    });
 });

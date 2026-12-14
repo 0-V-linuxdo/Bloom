@@ -17,7 +17,7 @@ export const PLUGIN_UPDATED_AT: Record<string, number> = {
     "InputHistory": 1796126094000,
     "MessageTimestamps": 1796142879000,
     "NoDictation": 1795964484000,
-    "NoHomeSuggestions": 1797230534628,
+    "NoHomeSuggestions": 1797233031000,
     "NoShareLink": 1795964484000,
     "NoSidebarIdentity": 1795964484000,
     "NoSidebarNewChat": 1795964484000,
