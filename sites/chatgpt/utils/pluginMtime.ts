@@ -24,7 +24,7 @@ export const PLUGIN_UPDATED_AT: Record<string, number> = {
     "PromptQueue": 1795964484000,
     "RecentTopics": 1796224949000,
     "ResponseNotification": 1795964484000,
-    "Settings": 1795964484000,
+    "Settings": 1797234234000,
     "SidebarIdentityOpacity": 1797227702000,
     "SidebarOpacity": 1796126094000,
     "StarChats": 1795964484000,

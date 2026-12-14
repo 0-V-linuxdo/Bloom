@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bloom++
 // @namespace    https://github.com/0-V-linuxdo/Bloom
-// @version      2.1.9
+// @version      2.1.10
 // @description  Void++-style plugin host for chatgpt.com. Tab favicon, input history, recent chats, reply notify, next-prompt queue, Recents status, wider thread, thread outline, message times, streamer blur, custom home greeting, custom sidebar identity, hide Share, Dictation, sidebar name, Download apps, upgrade CTAs, and ads.
 // @author       0-V-linuxdo & Bloom contributors
 // @homepageURL  https://github.com/0-V-linuxdo/Bloom
@@ -1744,7 +1744,7 @@ Public License instead of this License.  But first, please read
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "2.1.9" : "0.0.0";
+  var VERSION = true ? "2.1.10" : "0.0.0";
   var IS_DEV = true ? false : false;
   var BUILD_TYPE = IS_DEV ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -2464,7 +2464,7 @@ ${key}`;
     while (!isHostReady2() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, HYDRATION_POLL_MS2));
   }
 
-  var PACKAGE_VERSION = "2.1.9";
+  var PACKAGE_VERSION = "2.1.10";
   function isAppProtocol() {
     try {
       return typeof location !== "undefined" && location.protocol === "app:";
@@ -3676,7 +3676,7 @@ ${key}`;
     "PromptQueue": 1795964484e3,
     "RecentTopics": 1796224949e3,
     "ResponseNotification": 1795964484e3,
-    "Settings": 1795964484e3,
+    "Settings": 1797234234e3,
     "SidebarIdentityOpacity": 1797227702e3,
     "SidebarOpacity": 1796126094e3,
     "StarChats": 1795964484e3,
@@ -9507,9 +9507,12 @@ ${styles_css_default3}`,
     "[data-home-suggestion-group]",
     "[data-home-ambient-suggestions]",
     "[data-merged-enterprise-suggestions]",
-    "[data-home-below-composer] :is([data-home-suggestion-id], [data-suggestion-index])",
-    "[data-home-below-composer] div:has(> [data-home-suggestion-group]:only-child)",
-    "[data-home-below-composer] div:has(> div:only-child > [data-home-suggestion-group]:only-child)",
+    '[class*="group/home-suggestions"]',
+    '[class*="group/home-suggestion-list-item"]',
+    "[data-home-below-composer] :is([data-home-suggestion-id], [data-suggestion-index], [data-suggestion])",
+    '[data-home-below-composer] div:has(> [class*="group/home-suggestion-list-item"])',
+    '[data-home-below-composer] div:has(> :is([data-home-suggestion-group], [class*="group/home-suggestions"]):only-child)',
+    '[data-home-below-composer] div:has(> div:only-child > :is([data-home-suggestion-group], [class*="group/home-suggestions"]):only-child)',
     '[data-testid="composer-suggestion-pills"]',
     '[data-testid="starter-prompts"]',
     '[data-testid="prompt-suggestions"]'

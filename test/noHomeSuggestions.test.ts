@@ -16,9 +16,37 @@ describe("NoHomeSuggestions", () => {
         expect(styles).toContain("[data-home-suggestion-group]");
         expect(styles).toContain("[data-home-ambient-suggestions]");
         expect(styles).toContain("[data-merged-enterprise-suggestions]");
-        expect(styles).toContain("[data-home-below-composer] :is([data-home-suggestion-id], [data-suggestion-index])");
+        expect(styles).toContain('[class*="group/home-suggestions"]');
+        expect(styles).toContain('[class*="group/home-suggestion-list-item"]');
+        expect(styles).toContain("[data-home-below-composer] :is([data-home-suggestion-id], [data-suggestion-index], [data-suggestion])");
+        expect(styles).toContain('[data-home-below-composer] div:has(> [class*="group/home-suggestion-list-item"])');
         expect(styles).toContain('[data-testid="composer-suggestion-pills"]');
         expect(styles).toContain("display:none!important");
+    });
+
+    test("hides suggestion lists even when navigationGroup omits data-home-suggestion-group", () => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(css());
+        document.adoptedStyleSheets = [sheet];
+        document.body.innerHTML = [
+            '<div data-home-below-composer="">',
+            '  <div class="wrapper">',
+            '    <section class="group/home-suggestions relative flex">',
+            '      <div class="flex flex-col min-h-32">',
+            '        <div class="group/home-suggestion-list-item"><button type="button">Create an image or sticker</button></div>',
+            "      </div>",
+            "    </section>",
+            "  </div>",
+            "</div>",
+        ].join("");
+        const below = document.querySelector<HTMLElement>("[data-home-below-composer]")!;
+        const section = document.querySelector<HTMLElement>("section")!;
+        const item = document.querySelector<HTMLElement>('[class*="home-suggestion-list-item"]')!;
+        expect(getComputedStyle(below).display).not.toBe("none");
+        expect(getComputedStyle(section).display).toBe("none");
+        expect(getComputedStyle(item).display).toBe("none");
+        document.body.replaceChildren();
+        document.adoptedStyleSheets = [];
     });
 
     test("does not hide the [data-home-below-composer] landmark itself", () => {
