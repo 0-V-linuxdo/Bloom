@@ -18,6 +18,7 @@ import GreetingCustomizer from "./greetingCustomizer";
 import InputHistory from "./inputHistory";
 import MessageTimestamps from "./messageTimestamps";
 import NoDictation from "./noDictation";
+import NoHomeSuggestions from "./noHomeSuggestions";
 import NoShareLink from "./noShareLink";
 import NoSidebarIdentity from "./noSidebarIdentity";
 import NoSidebarNewChat from "./noSidebarNewChat";
@@ -49,6 +50,7 @@ const list: Plugin[] = [
     InputHistory,
     MessageTimestamps,
     NoDictation,
+    NoHomeSuggestions,
     NoShareLink,
     NoSidebarIdentity,
     NoSidebarNewChat,

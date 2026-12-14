@@ -16,6 +16,7 @@ import GreetingCustomizer from "../chatgpt/plugins/greetingCustomizer";
 import InputHistory from "../chatgpt/plugins/inputHistory";
 import MessageTimestamps from "../chatgpt/plugins/messageTimestamps";
 import NoDictation from "../chatgpt/plugins/noDictation";
+import NoHomeSuggestions from "../chatgpt/plugins/noHomeSuggestions";
 import NoShareLink from "../chatgpt/plugins/noShareLink";
 import NoSidebarIdentity from "../chatgpt/plugins/noSidebarIdentity";
 import NoSidebarNewChat from "../chatgpt/plugins/noSidebarNewChat";
@@ -43,6 +44,7 @@ const list: Plugin[] = [
     InputHistory,
     MessageTimestamps,
     NoDictation,
+    NoHomeSuggestions,
     NoShareLink,
     NoSidebarIdentity,
     NoSidebarNewChat,

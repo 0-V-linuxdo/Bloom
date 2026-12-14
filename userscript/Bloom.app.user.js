@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bloom++ (ChatGPT app)
 // @namespace    https://github.com/0-V-linuxdo/Bloom
-// @version      2.1.7
+// @version      2.1.8
 // @description  Bloom++ host for the official ChatGPT macOS app. Injected over loopback CDP; not a web userscript.
 // @author       0-V-linuxdo & Bloom contributors
 // @homepageURL  https://github.com/0-V-linuxdo/Bloom
@@ -1714,7 +1714,7 @@ Public License instead of this License.  But first, please read
     ["unsafeWindow", typeof unsafeWindow !== "undefined"]
   ].filter(([, ok]) => !ok).map(([k4]) => k4);
   var FRAMEWORK_VERSION = true ? "0.1.0" : "0.0.0";
-  var VERSION = true ? "2.1.7" : "0.0.0";
+  var VERSION = true ? "2.1.8" : "0.0.0";
   var IS_DEV = true ? false : false;
   var BUILD_TYPE = IS_DEV ? "development" : "production";
   var isChromium = () => !!W3.chrome;
@@ -2427,7 +2427,7 @@ ${key}`;
     while (!isHostReady2() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, HYDRATION_POLL_MS2));
   }
 
-  var PACKAGE_VERSION = "2.1.7";
+  var PACKAGE_VERSION = "2.1.8";
   function isAppProtocol() {
     try {
       return typeof location !== "undefined" && location.protocol === "app:";
@@ -3678,6 +3678,7 @@ ${key}`;
     "InputHistory": 1796126094e3,
     "MessageTimestamps": 1796142879e3,
     "NoDictation": 1795964484e3,
+    "NoHomeSuggestions": 1797230534628,
     "NoShareLink": 1795964484e3,
     "NoSidebarIdentity": 1795964484e3,
     "NoSidebarNewChat": 1795964484e3,
@@ -9116,6 +9117,28 @@ ${styles_css_default3}`,
     styles: () => hideRule([...BUTTONS, ...settings10.store.hideDictationSettings ? SETTINGS_ROWS : []])
   });
 
+  var SUGGESTIONS = [
+    "[data-home-suggestion-group]",
+    "[data-home-ambient-suggestions]",
+    "[data-merged-enterprise-suggestions]",
+    "[data-home-below-composer] :is([data-home-suggestion-id], [data-suggestion-index])",
+    "[data-home-below-composer] div:has(> [data-home-suggestion-group]:only-child)",
+    "[data-home-below-composer] div:has(> div:only-child > [data-home-suggestion-group]:only-child)",
+    '[data-testid="composer-suggestion-pills"]',
+    '[data-testid="starter-prompts"]',
+    '[data-testid="prompt-suggestions"]'
+  ];
+  var noHomeSuggestions_default = definePlugin({
+    name: "NoHomeSuggestions",
+    description: "Hide the prompt suggestions below the home composer.",
+    authors: ["Bloom contributors"],
+    tags: ["ui", "chat"],
+    icon: "spark",
+    enabledByDefault: true,
+    startAt: "Init" /* Init */,
+    styles: () => hideRule(SUGGESTIONS)
+  });
+
   var MARK2 = "data-bloom-share";
   var PROJECT_PAGE = /^\/g\/g-p-/;
   var SHARE_LABEL = /^(?:share|分享)$/i;
@@ -10688,6 +10711,10 @@ ${styles_css_default3}`,
     return d3;
   }), ((U3) => {
     const d3 = typeof noDictation_default === "function" ? noDictation_default(U3) : noDictation_default;
+    d3.site = "chatgpt-app";
+    return d3;
+  }), ((U3) => {
+    const d3 = typeof noHomeSuggestions_default === "function" ? noHomeSuggestions_default(U3) : noHomeSuggestions_default;
     d3.site = "chatgpt-app";
     return d3;
   }), ((U3) => {
